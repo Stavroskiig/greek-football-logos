@@ -157,6 +157,8 @@ cd greek-football-logos
 ### Frontend (`cd frontend`)
 
 - `npm start` – Run local Angular development server on `http://localhost:4200`.
+Store team images in `frontend/src/assets/logos/{sport}/{gender}/{league}/` and league badges in `frontend/src/assets/league-logos/{sport}/{gender}/`. Use lowercase `football` or `volleyball` and `men` or `women`. Keep league names and filenames unchanged when moving assets. Commit the regenerated frontend and backend manifests together.
+
 - `npm run generate-logos` – Scans `src/assets/logos/`, updates `src/assets/logos-manifest.json`, and rebuilds `sitemap.xml`. (Runs automatically before `npm start` and `npm run build`).
 - `npm run build:prod` – Compile production bundle to `dist/greek-football-logos/`.
 - `npm test` – Run Karma unit tests.

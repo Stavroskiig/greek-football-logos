@@ -1,5 +1,17 @@
 {
   "version": 2,
+  "redirects": [
+    {
+      "source": "/assets/logos/:league/:file",
+      "destination": "/assets/logos/football/men/:league/:file",
+      "permanent": true
+    },
+    {
+      "source": "/assets/league-logos/:file",
+      "destination": "/assets/league-logos/football/men/:file",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

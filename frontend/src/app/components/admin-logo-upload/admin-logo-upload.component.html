@@ -185,7 +185,7 @@
           League / Target Folder in GitHub
         </label>
         <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
-          Stored under <code class="font-mono text-blue-600 dark:text-blue-400">frontend/src/assets/logos/{{ (selectedSport === 'FOOTBALL' && selectedGender === 'MEN') ? '' : (selectedSport.toLowerCase() + '/' + selectedGender.toLowerCase() + '/') }}{{ isCustomFolder ? (customFolder || 'custom') : selectedFolder }}/</code>
+          Stored under <code class="font-mono text-blue-600 dark:text-blue-400">frontend/src/assets/logos/{{ selectedSport.toLowerCase() }}/{{ selectedGender.toLowerCase() }}/{{ isCustomFolder ? (customFolder || 'custom') : selectedFolder }}/</code>
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select [ngModel]="isCustomFolder ? '__custom__' : selectedFolder" 

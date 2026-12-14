@@ -183,10 +183,8 @@ public class LogoUploadController {
             String defaultLeague = sport == Sport.VOLLEYBALL ? "VOLLEY LEAGUE" : "SUPERLEAGUE";
             String cleanLeague = league != null && !league.trim().isEmpty() ? league.trim() : defaultLeague;
 
-            boolean isDefaultMenFootball = (sport == Sport.FOOTBALL && gender == Gender.MEN);
-            String categoryPrefix = isDefaultMenFootball
-                    ? ""
-                    : sport.name().toLowerCase() + "/" + gender.name().toLowerCase() + "/";
+            String categoryPrefix = sport.name().toLowerCase(java.util.Locale.ROOT) + "/"
+                    + gender.name().toLowerCase(java.util.Locale.ROOT) + "/";
 
             // Relative path in git repository and in Angular assets
             String repoPath = "frontend/src/assets/logos/" + categoryPrefix + cleanLeague + "/" + cleanFilename;

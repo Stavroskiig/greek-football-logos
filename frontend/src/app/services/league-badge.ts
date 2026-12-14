@@ -16,5 +16,7 @@ export function leagueBadge(nameOrId: string, sport: Sport = 'FOOTBALL', gender:
     return badges.get(key('volleyball/' + gender + '/' + name))
       ?? '/assets/league-logos/volleyball/men/\u0395\u039F\u03A0.png';
   }
-  return badges.get(key(name)) ?? badges.get('DEFAULT LEAGUE') ?? '/assets/app-logo/app-logo.png';
+  return badges.get(key('football/' + gender + '/' + name))
+    ?? badges.get(key('football/men/' + name))
+    ?? badges.get('FOOTBALL MEN DEFAULT LEAGUE') ?? '/assets/app-logo/app-logo.png';
 }

@@ -54,7 +54,7 @@ export class StructuredDataService {
       "url": `https://greek-football-logos.site/team/${team.id}`,
       "logo": {
         "@type": "ImageObject",
-        "url": `https://greek-football-logos.site/assets/logos/${team.id}.png`,
+        "url": team.primaryLogo?.path ? new URL(team.primaryLogo.path, 'https://greek-football-logos.site').href : undefined,
         "width": 200,
         "height": 200
       },
@@ -82,7 +82,7 @@ export class StructuredDataService {
           "@type": "SportsTeam",
           "name": team.name,
           "url": `https://greek-football-logos.site/team/${team.id}`,
-          "logo": `https://greek-football-logos.site/assets/logos/${team.id}.png`
+          "logo": team.primaryLogo?.path ? new URL(team.primaryLogo.path, 'https://greek-football-logos.site').href : undefined
         }
       }))
     };

@@ -142,7 +142,7 @@ export class SeoService {
   }
 
   // Method to update SEO for specific team pages
-  updateTeamPageSeo(teamName: string, teamId: string): void {
+  updateTeamPageSeo(teamName: string, teamId: string, logoPath = '/assets/app-logo/app-logo.png'): void {
     const title = `${teamName} Logo - Greek Football Logos`;
     const description = `View the official logo of ${teamName}. High-quality Greek football team logo from the Greek Super League.`;
     const keywords = `${teamName}, Greek football, football logo, Greek Super League, ${teamName} logo`;
@@ -154,7 +154,7 @@ export class SeoService {
     this.setOpenGraphTags({
       title,
       description,
-      image: `https://greek-football-logos.site/assets/logos/${teamId}.png`,
+      image: new URL(logoPath, 'https://greek-football-logos.site').href,
       url: `https://greek-football-logos.site/team/${teamId}`,
       type: 'website'
     });
@@ -162,7 +162,7 @@ export class SeoService {
     this.setTwitterCardTags({
       title,
       description,
-      image: `https://greek-football-logos.site/assets/logos/${teamId}.png`
+      image: new URL(logoPath, 'https://greek-football-logos.site').href
     });
   }
 } 

@@ -246,7 +246,7 @@ export class InteractiveMapComponent implements AfterViewInit, OnDestroy {
         let folderName = 'SUPERLEAGUE';
         if (team.league === 'SUPERLEAGUE 2') folderName = 'SUPERLEAGUE 2';
         if (team.league === 'Γ ΕΘΝΙΚΗ') folderName = 'Γ ΕΘΝΙΚΗ';
-        logoUrl = `assets/logos/${folderName}/${team.id}.png`;
+        logoUrl = `assets/logos/${this.activeSport.toLowerCase()}/${this.activeGender.toLowerCase()}/${folderName}/${team.id}.png`;
       }
 
       const customIcon = L.divIcon({

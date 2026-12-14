@@ -52,7 +52,7 @@ function scanLogos(dir, league = '') {
 
 // Index league badges separately so they never become team records.
 const badgeRoot = path.join(__dirname, 'src/assets/league-logos');
-const badges = ['', 'volleyball/men', 'volleyball/women'].flatMap(folder => {
+const badges = ['football/men', 'football/women', 'volleyball/men', 'volleyball/women'].flatMap(folder => {
   const dir = path.join(badgeRoot, folder);
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true })

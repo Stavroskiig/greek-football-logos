@@ -330,6 +330,8 @@ export class AdminTeamManagerComponent implements OnInit {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('league', 'history');
+    formData.append('sport', this.editingTeam.sport || 'FOOTBALL');
+    formData.append('gender', this.editingTeam.gender || 'MEN');
     formData.append('teamId', this.editingTeam.id);
     formData.append('isHistorical', 'true');
     if (this.newHistoricalLogo.startYear) formData.append('startYear', this.newHistoricalLogo.startYear.toString());

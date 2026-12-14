@@ -42,7 +42,7 @@ The collections file has this structure:
       "tags": ["tag1", "tag2"],
       "isPublic": true,
       "featured": false,
-      "coverImage": "/assets/logos/example.png",
+      "coverImage": "/assets/logos/football/men/example.png",
       "createdAt": "2024-01-01T00:00:00.000Z",
       "updatedAt": "2024-01-01T00:00:00.000Z"
     }

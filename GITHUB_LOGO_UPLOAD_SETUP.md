@@ -14,7 +14,7 @@ This project now supports **uploading logos directly from the web admin panel in
        │
        ▼ (GitHub Contents REST API with GITHUB_TOKEN)
 [GitHub Repository: Stavroskiig/greek-football-logos]
-       │  (File committed to frontend/src/assets/logos/{league}/{filename})
+       │  (File committed to frontend/src/assets/logos/{sport}/{gender}/{league}/{filename})
        ▼ (Webhook triggers auto-deploy)
 [Vercel CI/CD Build]
        │  (Runs generate-logos-manifest.js & updates sitemap)
@@ -78,4 +78,4 @@ To allow the backend to commit files to your repo:
 2. Select a team from the list.
 3. Switch to the **Historical Logos** tab.
 4. Click **"Upload Image"** next to the Logo Path input.
-5. Select the file: it will automatically upload to `assets/logos/history/`, commit to GitHub, link to the team, and update the UI!
+5. Select the file: it will automatically upload to `assets/logos/{sport}/{gender}/history/`, commit to GitHub, link to the team, and update the UI!
