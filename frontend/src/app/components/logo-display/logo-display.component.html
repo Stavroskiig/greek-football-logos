@@ -55,17 +55,35 @@
   <!-- Main Gallery Content (original centered width) -->
   <div class="max-w-[1200px] mx-auto px-4">
 
-    <!-- Historical Logos Announcement Banner -->
-    <div *ngIf="showHistoryBanner" class="max-w-[1200px] mx-auto mb-6">
-      <div class="relative bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl shadow-md p-4 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="bg-white/20 p-2 rounded-lg shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          </div>
-          <p class="font-medium text-sm sm:text-base">{{ 'historyBanner' | translate }}</p>
+    <div class="gallery-news" *ngIf="showHistoryBanner || (sport === 'FOOTBALL' && showVolleyballBanner)">
+      <section *ngIf="sport === 'FOOTBALL' && showVolleyballBanner" class="volley-news" aria-labelledby="volley-title">
+        <svg class="volley-art" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#ffda65"/>
+          <g fill="#fffdf7" stroke="#10375a" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M32 32Q39 14 57 16Q49 4 36 2Q19 11 23 37Z"/>
+            <path d="M32 32Q39 14 57 16Q49 4 36 2Q19 11 23 37Z" transform="rotate(120 32 32)"/>
+            <path d="M32 32Q39 14 57 16Q49 4 36 2Q19 11 23 37Z" transform="rotate(240 32 32)"/>
+            <path fill="none" d="M32 32Q30 16 47 7M32 32Q47 38 46 58M32 32Q19 42 3 31"/>
+            <circle cx="32" cy="32" r="30" fill="none"/>
+          </g>
+        </svg>
+        <div class="volley-copy">
+          <h2 id="volley-title">{{ 'volleyNews.title' | translate }}</h2>
+          <p>{{ 'volleyNews.description' | translate }}</p>
         </div>
-        <button (click)="dismissHistoryBanner()" aria-label="Dismiss banner" class="shrink-0 ml-4 bg-white/10 hover:bg-white/20 p-1.5 rounded-full transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="volley-links">
+          <a routerLink="/volleyball">{{ 'gender.men' | translate }} <span aria-hidden="true">→</span></a>
+          <a routerLink="/women/volleyball">{{ 'gender.women' | translate }} <span aria-hidden="true">→</span></a>
+        </div>
+        <button type="button" class="news-close" (click)="dismissVolleyballBanner()" [attr.aria-label]="'volleyNews.dismiss' | translate">
+          <span aria-hidden="true">×</span>
+        </button>
+      </section>
+      <div *ngIf="showHistoryBanner" class="history-news">
+        <span class="material-symbols-rounded" aria-hidden="true">history</span>
+        <p>{{ 'historyBanner' | translate }}</p>
+        <button type="button" class="news-close" (click)="dismissHistoryBanner()" [attr.aria-label]="'dismissHistory' | translate">
+          <span aria-hidden="true">×</span>
         </button>
       </div>
     </div>

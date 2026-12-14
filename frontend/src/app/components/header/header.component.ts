@@ -13,6 +13,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   styleUrls: ['./header.component.css']
 })
 export class HeaderComponent {
+  readonly isDecember = new Date().getMonth() === 11;
   themeService = inject(ThemeService);
   languageService = inject(LanguageService);
 

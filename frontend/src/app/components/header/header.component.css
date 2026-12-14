@@ -26,7 +26,18 @@
   }
 }
 
+.holiday-hat {
+  position: absolute;
+  width: 49%;
+  left: -7%;
+  top: -19%;
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 1px 1px #0f172a40);
+  pointer-events: none;
+}
+
 .logo-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;

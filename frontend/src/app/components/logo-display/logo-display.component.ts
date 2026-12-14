@@ -37,6 +37,7 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
   isLoading: boolean = false;
   totalElements: number = 0;
 
+  showVolleyballBanner = true;
   showHistoryBanner: boolean = true;
 
   private destroy$ = new Subject<void>();
@@ -57,6 +58,7 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (isPlatformBrowser(this.platformId)) {
+      this.showVolleyballBanner = localStorage.getItem('volleyballBannerDismissed') !== 'true';
       const bannerDismissed = localStorage.getItem(this.BANNER_STORAGE_KEY);
       if (bannerDismissed === 'true') {
         this.showHistoryBanner = false;
@@ -189,6 +191,11 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
   
   refreshData() {
     this.loadLogos(true, true);
+  }
+
+  dismissVolleyballBanner() {
+    this.showVolleyballBanner = false;
+    localStorage.setItem('volleyballBannerDismissed', 'true');
   }
 
   dismissHistoryBanner() {

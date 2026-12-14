@@ -3,6 +3,15 @@
     <!-- Logo -->
     <a routerLink="/" class="logo-link">
       <img src="/assets/app-logo/app-logo.png" alt="Logo" class="logo" />
+      <svg *ngIf="isDecember" class="holiday-hat" viewBox="0 0 42 29" aria-hidden="true">
+        <path fill="#dc243e" d="M10 19C10 10 15 1 24 2c8 0 11 8 12 18Z"/>
+        <path fill="#a70e30" d="M11 18q3-10 11-12-5 5-2 12z"/>
+        <path fill="#ed3646" d="M24 2C14-1 6 3 4 13l5 1q4-6 10-5z"/>
+        <g fill="#fffdf7" stroke="#d4e0ea" stroke-width="1">
+          <circle cx="6" cy="14" r="5"/>
+          <path d="M10 16q12-4 26 0c5 1 4 10-1 9q-12-4-24 0c-6 1-7-8-1-9z"/>
+        </g>
+      </svg>
     </a>
 
     <!-- Navigation - Scrollable on mobile, Centered -->

@@ -251,3 +251,103 @@
     display: none;
   }
 }
+
+.gallery-news {
+  margin-bottom: 1.25rem;
+  border-radius: 1rem;
+  background: var(--bg-primary);
+  box-shadow: 0 1px 4px #0f172a12, inset 0 0 0 1px var(--border-color);
+}
+
+.volley-news {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem 1rem 1.125rem 1.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(110deg, #102457, #124987 55%, #006b70);
+  color: white;
+}
+
+.volley-news:not(:last-child) { border-radius: 1rem 1rem 0 0; }
+
+.volley-news::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 25rem;
+  height: 12rem;
+  right: -3rem;
+  border: 2px solid #ffffff29;
+  background: linear-gradient(90deg, transparent 49.7%, #ffffff29 49.7% 50.3%, transparent 50.3%);
+  transform: rotate(-24deg);
+}
+
+.volley-art { width: 3.5rem; flex: none; transform: rotate(-12deg); }
+.volley-copy h2 { font-size: 1.2rem; font-weight: 750; line-height: 1.3; color: white; }
+.volley-copy p { margin-top: .2rem; font-size: .9rem; color: #e0f2fe; }
+.volley-links { display: flex; gap: .5rem; margin-left: auto; }
+.volley-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: .6rem 1rem;
+  border-radius: 2rem;
+  background: white;
+  color: #123961;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.volley-links a:hover { background: #ffdf80; }
+.volley-links span { font-size: 1.2rem; line-height: 1; }
+.news-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.45rem;
+  border-radius: 50%;
+  color: inherit;
+}
+.news-close:hover { background: #94a3b840; }
+.history-news {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .45rem 1rem .45rem 1.5rem;
+  font-size: .875rem;
+  color: var(--text-secondary);
+}
+.history-news button { margin-left: auto; }
+.history-news > span { color: var(--primary-color); }
+
+@media (min-width: 1025px) and (max-width: 1350px) {
+  .gallery-news { margin-left: max(0px, calc(42rem - 50vw)); }
+}
+@media (max-width: 800px) {
+  .volley-news {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: .8rem;
+    padding: 1rem;
+  }
+  .volley-art { width: 2.5rem; }
+  .volley-copy h2 { font-size: 1.05rem; }
+  .volley-copy p { font-size: .8125rem; }
+  .volley-links { grid-area: 2 / 1 / 3 / -1; margin: 0; }
+  .volley-links a { flex: 1; padding-inline: .5rem; }
+  .volley-news button { align-self: start; }
+  .history-news { padding: .6rem 1rem; font-size: .8125rem; }
+}
+@media (max-width: 420px) {
+  .volley-news { gap: .6rem; padding: .875rem .75rem; grid-template-columns: 1fr auto; }
+  .volley-art { display: none; }
+  .volley-links a { gap: .25rem; padding-inline: .25rem; }
+  .history-news { gap: .5rem; padding-inline: .75rem; }
+  .history-news > span { display: none; }
+}
