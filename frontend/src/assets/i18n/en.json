@@ -1,12 +1,30 @@
 {
   "nav": {
     "home": "Home",
+    "football": "Football",
+    "volleyball": "Volleyball",
     "map": "Map",
     "misc": "Misc",
     "suggest": "Suggest",
     "games": "Games",
     "collections": "Collections",
     "admin": "Admin"
+  },
+  "sport": {
+    "football": "Football",
+    "volleyball": "Volleyball"
+  },
+  "gender": {
+    "men": "Men",
+    "women": "Women"
+  },
+  "category": {
+    "menFootball": "Men's Football",
+    "menVolleyball": "Men's Volleyball",
+    "womenFootball": "Women's Football",
+    "womenVolleyball": "Women's Volleyball",
+    "womenComingSoonTitle": "Women's teams coming soon!",
+    "womenComingSoonDesc": "We are preparing this section. Have a club logo to contribute? Submit it below!"
   },
   "common": {
     "back": "Back",
@@ -129,6 +147,8 @@
     "audit_details": "Details"
   },
   "suggest": {
+    "sport": "Sport",
+    "gender": "Category",
     "title": "Suggest a New Logo",
     "subtitle": "Help us expand our collection by suggesting a new team logo",
     "team_name": "Team Name",
@@ -139,6 +159,20 @@
     "logo_url_hint": "Direct link to the logo image",
     "logo_url_invalid": "Please provide a valid URL to the logo image (ending in .png, .jpg, etc.)",
     "logo_url_subhint": "Provide a direct link to the logo image (e.g., ending in .png, .jpg, etc.)",
+    "source_type": "Logo Input Method",
+    "source_url": "Web Link (URL)",
+    "source_file": "Upload File",
+    "upload_file_title": "Drag and drop the logo image here",
+    "upload_file_subtitle": "or click to browse from your device",
+    "upload_file_formats": "Supports PNG, JPG, JPEG, SVG, WEBP (up to 5MB)",
+    "preview": "Logo Preview",
+    "preview_loading": "Loading image...",
+    "preview_valid": "Valid image preview",
+    "preview_error": "Could not load image. Please ensure the link is public and points directly to an image.",
+    "file_too_large": "File exceeds the 5MB size limit.",
+    "file_invalid_type": "Invalid file format (PNG, JPG, JPEG, SVG, WEBP allowed).",
+    "remove_image": "Remove",
+    "file_selected": "Selected file:",
     "email": "Your Email",
     "email_invalid": "Please enter a valid email",
     "submit": "Submit Suggestion",

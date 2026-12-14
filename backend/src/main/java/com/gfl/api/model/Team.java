@@ -34,6 +34,14 @@ public class Team {
     @Column(name = "history_el", columnDefinition = "TEXT")
     private String historyEl;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Sport sport = Sport.FOOTBALL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender = Gender.MEN;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "league_id")
     private League league;

@@ -1,6 +1,6 @@
 package com.gfl.api.config;
 
-import com.gfl.api.repository.TeamLogoRepository;
+import com.gfl.api.dto.LogoSyncDTO;
 import com.gfl.api.service.TeamService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +10,10 @@ import org.springframework.context.annotation.Configuration;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.File;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import java.io.InputStream;
 import java.util.List;
 
 @Configuration
@@ -18,30 +21,21 @@ import java.util.List;
 @Slf4j
 public class DataSeeder {
 
-    private final TeamLogoRepository teamLogoRepository;
     private final TeamService teamService;
 
     @Bean
     CommandLineRunner initDatabase() {
         return args -> {
-            if (teamLogoRepository.count() == 0) {
-                log.info("Database is empty. Seeding team logos from frontend manifest...");
-                try {
-                    File manifestFile = new File("../frontend/src/assets/logos-manifest.json");
-                    if (manifestFile.exists()) {
-                        ObjectMapper mapper = new ObjectMapper();
-                        List<com.gfl.api.dto.LogoSyncDTO> rawLogos = mapper.readValue(manifestFile,
-                                new TypeReference<List<com.gfl.api.dto.LogoSyncDTO>>() {
-                                });
-                        teamService.syncTeamsFromManifest(rawLogos);
-                    } else {
-                        log.warn("Manifest file not found during local seed.");
-                    }
-                } catch (Exception e) {
-                    log.error("Failed local seeder: ", e);
-                }
-            } else {
-                log.info("Database already contains logos. Skipping data seed.");
+            Resource manifest = new FileSystemResource("../frontend/src/assets/logos-manifest.json");
+            if (!manifest.isReadable()) {
+                manifest = new ClassPathResource("logos-manifest.json");
+            }
+            try (InputStream input = manifest.getInputStream()) {
+                List<LogoSyncDTO> logos = new ObjectMapper().readValue(input, new TypeReference<>() {});
+                int added = teamService.importMissingTeams(logos);
+                log.info("Imported {} missing teams from {} manifest entries.", added, logos.size());
+            } catch (Exception e) {
+                log.error("Failed to import missing teams from {}", manifest, e);
             }
         };
     }

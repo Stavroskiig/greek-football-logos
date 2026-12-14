@@ -6,7 +6,7 @@ import { TeamService } from '../../services/team.service';
 import { StadiumService } from '../../services/stadium.service';
 import { LogoUploadService } from '../../services/logo-upload.service';
 import { Team, Stadium } from '../../models/team';
-import { League } from '../../models/league';
+import { Gender, League, Sport } from '../../models/league';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
@@ -26,6 +26,8 @@ export class AdminTeamManagerComponent implements OnInit {
   editingTeam: Team | null = null;
   
   searchTerm: string = '';
+  selectedSport: Sport | '' = '';
+  selectedGender: Gender | '' = '';
   selectedLeague: string = '';
   leagues: League[] = [];
   isLeagueDropdownOpen: boolean = false;
@@ -76,13 +78,30 @@ export class AdminTeamManagerComponent implements OnInit {
 
   loadData() {
     this.loadTeams();
-    this.teamService.getLeagues().subscribe((leagues: League[]) => {
+    this.teamService.getLeagues(
+      this.selectedSport || undefined,
+      this.selectedGender || undefined
+    ).subscribe((leagues: League[]) => {
       this.leagues = leagues;
     });
   }
 
+  onCategoryFilterChange() {
+    this.selectedLeague = '';
+    this.currentPage = 0;
+    this.loadData();
+  }
+
   loadTeams() {
-    this.teamService.getTeams(this.selectedLeague, this.searchTerm, this.currentPage, this.pageSize).subscribe((page: any) => {
+    this.teamService.getTeams(
+      this.selectedLeague,
+      this.searchTerm,
+      this.currentPage,
+      this.pageSize,
+      false,
+      this.selectedSport || undefined,
+      this.selectedGender || undefined
+    ).subscribe((page: any) => {
       this.teams = page.content;
       this.totalPages = page.totalPages;
       this.totalElements = page.totalElements;
@@ -128,13 +147,13 @@ export class AdminTeamManagerComponent implements OnInit {
   }
 
   getLeagueTeamPath(leagueId: string): string {
-    const displayName = this.getLeagueDisplayName(leagueId);
-    return this.teamService.getLeagueTeamPath(displayName);
+    const league = this.leagues.find(item => item.id === leagueId);
+    return this.teamService.getLeagueTeamPath(leagueId, league?.sport, league?.gender);
   }
 
   getLeagueDisplayName(leagueId: string): string {
     if (!leagueId) return '🌍 All Leagues';
-    return leagueId.replace(/-/g, ' ').toUpperCase();
+    return this.teamService.getLeagueDisplayName(leagueId);
   }
 
   onImageError(event: Event): void {

@@ -8,17 +8,22 @@ import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { LogoItemComponent } from '../logo-item/logo-item.component';
 import { LeagueSelectorComponent } from '../league-selector/league-selector.component';
 import { Team } from '../../models/team';
-import { League } from '../../models/league';
-import { RouterLink } from '@angular/router';
+import { Gender, League, Sport } from '../../models/league';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-logo-display',
   standalone: true,
   imports: [CommonModule, FormsModule, LogoItemComponent, LeagueSelectorComponent, TranslatePipe, RouterLink],
-  templateUrl: './logo-display.component.html'
+  templateUrl: './logo-display.component.html',
+  styleUrls: ['./logo-display.component.css']
 })
 export class LogoDisplayComponent implements OnInit, OnDestroy {
+  sport: Sport = 'FOOTBALL';
+  gender: Gender = 'MEN';
+  isSidebarCollapsed: boolean = true;
+  isMobileMenuOpen: boolean = false;
   searchTerm: string = '';
   selectedLeague: string = 'superleague';
 
@@ -38,27 +43,27 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
   private searchSubject = new Subject<string>();
   private logoSubscription?: Subscription;
 
-  private readonly STORAGE_KEY = 'gfl_selected_league';
   private readonly BANNER_STORAGE_KEY = 'historyBannerDismissed';
+
+  private get storageKey(): string {
+    return `gfl_selected_league_${this.sport}_${this.gender}`;
+  }
 
   constructor(
     private TeamService: TeamService,
     private structuredDataService: StructuredDataService,
+    private route: ActivatedRoute,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (isPlatformBrowser(this.platformId)) {
-      const savedLeague = localStorage.getItem(this.STORAGE_KEY);
-      if (savedLeague !== null) {
-        this.selectedLeague = savedLeague;
-      }
-      
       const bannerDismissed = localStorage.getItem(this.BANNER_STORAGE_KEY);
       if (bannerDismissed === 'true') {
         this.showHistoryBanner = false;
       }
     }
 
-    this.leagues$ = this.TeamService.getLeagues();
+    this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
   }
 
   ngOnInit() {
@@ -70,7 +75,30 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
       this.loadLogos(true);
     });
 
-    this.loadLogos(true);
+    this.route.data.pipe(takeUntil(this.destroy$)).subscribe(data => {
+      this.sport = (data['sport'] as Sport) || 'FOOTBALL';
+      this.gender = (data['gender'] as Gender) || 'MEN';
+      this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
+
+      const defaultLeague = (this.sport === 'FOOTBALL' && this.gender === 'MEN') ? 'superleague' : '';
+      if (isPlatformBrowser(this.platformId)) {
+        const savedLeague = localStorage.getItem(this.storageKey);
+        if (savedLeague === 'a1-volleyball-women') {
+          this.selectedLeague = 'volley-league-volleyball-women';
+          localStorage.setItem(this.storageKey, this.selectedLeague);
+        } else if (savedLeague === 'α2-βορρας-volleyball-men' || savedLeague === 'α2-νοτος-volleyball-men') {
+          this.selectedLeague = 'α2-volleyball-men';
+          localStorage.setItem(this.storageKey, this.selectedLeague);
+        } else {
+          this.selectedLeague = savedLeague ?? defaultLeague;
+        }
+      } else {
+        this.selectedLeague = defaultLeague;
+      }
+
+      this.loadLogos(true);
+    });
+
     this.injectStructuredData();
   }
 
@@ -112,7 +140,9 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
       this.searchTerm,
       this.currentPage,
       this.pageSize,
-      forceRefresh
+      forceRefresh,
+      this.sport,
+      this.gender
     ).pipe(takeUntil(this.destroy$)).subscribe({
       next: (page) => {
         if (reset) {
@@ -172,7 +202,7 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
     this.searchTerm = '';
     this.selectedLeague = '';
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem(this.STORAGE_KEY);
+      localStorage.removeItem(this.storageKey);
     }
     this.loadLogos(true);
   }
@@ -180,19 +210,46 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
   onLeagueChange(league: string) {
     this.selectedLeague = league;
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem(this.STORAGE_KEY, league);
+      localStorage.setItem(this.storageKey, league);
     }
     this.loadLogos(true);
   }
 
+  selectSport(sport: Sport) {
+    this.isMobileMenuOpen = false;
+    if (this.sport === sport) return;
+    this.navigateToCategory(sport, this.gender);
+  }
+
+  selectGender(gender: Gender) {
+    this.isMobileMenuOpen = false;
+    if (this.gender === gender) return;
+    this.navigateToCategory(this.sport, gender);
+  }
+
+  toggleSidebar() {
+    this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
+  toggleMobileMenu() {
+    this.isMobileMenuOpen = !this.isMobileMenuOpen;
+  }
+
+  private navigateToCategory(sport: Sport, gender: Gender) {
+    if (gender === 'WOMEN') {
+      this.router.navigate([`/women/${sport.toLowerCase()}`]);
+    } else {
+      this.router.navigate([`/${sport.toLowerCase()}`]);
+    }
+  }
+
   getLeagueTeamPath(leagueId: string): string {
-    const displayName = this.getDisplayName(leagueId);
-    return this.TeamService.getLeagueTeamPath(displayName);
+    return this.TeamService.getLeagueTeamPath(leagueId, this.sport, this.gender);
   }
 
   getDisplayName(leagueId: string): string {
     if (!leagueId) return 'All Leagues';
-    return leagueId.replace(/-/g, ' ').toUpperCase();
+    return this.TeamService.getLeagueDisplayName(leagueId);
   }
 
   onImageError(event: Event): void {

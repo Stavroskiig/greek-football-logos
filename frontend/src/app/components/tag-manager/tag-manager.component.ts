@@ -121,13 +121,13 @@ export class TagManagerComponent implements OnInit {
   }
 
   getLeagueTeamPath(leagueId: string): string {
-    const displayName = this.getLeagueDisplayName(leagueId);
-    return this.TeamService.getLeagueTeamPath(displayName);
+    const league = this.leagues.find(item => item.id === leagueId);
+    return this.TeamService.getLeagueTeamPath(leagueId, league?.sport, league?.gender);
   }
 
   getLeagueDisplayName(leagueId: string): string {
     if (!leagueId) return '🌍 All Leagues';
-    return leagueId.replace(/-/g, ' ').toUpperCase();
+    return this.TeamService.getLeagueDisplayName(leagueId);
   }
 
   onImageError(event: Event): void {

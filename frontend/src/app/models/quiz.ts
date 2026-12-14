@@ -1,3 +1,5 @@
+import { Gender, Sport } from './league';
+
 export interface QuizQuestion {
   id: string;
   logoPath: string;
@@ -37,6 +39,8 @@ export interface QuizSettings {
   timeLimit?: number; // in seconds, optional
   showTimer: boolean;
   logoBlur: boolean;
+  sport?: Sport;
+  gender?: Gender;
 }
 
 export interface QuizStats {

@@ -1,5 +1,7 @@
 package com.gfl.api.controller;
 
+import com.gfl.api.model.Gender;
+import com.gfl.api.model.Sport;
 import com.gfl.api.model.Team;
 import com.gfl.api.service.TeamService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,8 @@ public class TeamController {
 
     @GetMapping
     public ResponseEntity<Page<Team>> getAllTeams(
+            @RequestParam(required = false) Sport sport,
+            @RequestParam(required = false) Gender gender,
             @RequestParam(required = false) String league,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
@@ -33,27 +37,9 @@ public class TeamController {
                 : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        if (league != null && !league.isEmpty() && search != null && !search.isEmpty()) {
-            return ResponseEntity.ok()
-                    .cacheControl(cacheControl)
-                    .body(teamService.searchTeamsByLeagueAndName(league, search, pageable));
-        }
-
-        if (league != null && !league.isEmpty()) {
-            return ResponseEntity.ok()
-                    .cacheControl(cacheControl)
-                    .body(teamService.getTeamsByLeague(league, pageable));
-        }
-
-        if (search != null && !search.isEmpty()) {
-            return ResponseEntity.ok()
-                    .cacheControl(cacheControl)
-                    .body(teamService.searchTeamsByName(search, pageable));
-        }
-
         return ResponseEntity.ok()
                 .cacheControl(cacheControl)
-                .body(teamService.getAllTeams(pageable));
+                .body(teamService.getTeams(sport, gender, league, search, pageable));
     }
 
     @PostMapping("/by-ids")

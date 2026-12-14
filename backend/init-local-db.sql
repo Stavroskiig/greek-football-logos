@@ -77,9 +77,9 @@ CREATE TABLE IF NOT EXISTS logo_suggestion (
     id BIGSERIAL PRIMARY KEY,
     team_name VARCHAR(255),
     eps VARCHAR(255),
-    logo_image_path VARCHAR(255),
+    logo_image_path TEXT,
     sender_email VARCHAR(255),
-    url VARCHAR(255),
+    url TEXT,
     is_new_team BOOLEAN DEFAULT FALSE,
     team_id VARCHAR(255),
     created_at TIMESTAMP,
@@ -95,3 +95,7 @@ CREATE TABLE IF NOT EXISTS suggestion_audit_log (
     details TEXT,
     timestamp TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_logo_suggestion_status ON logo_suggestion(status);
+CREATE INDEX IF NOT EXISTS idx_logo_suggestion_team_name ON logo_suggestion(lower(team_name));
+CREATE INDEX IF NOT EXISTS idx_suggestion_audit_log_suggestion_id ON suggestion_audit_log(suggestion_id);

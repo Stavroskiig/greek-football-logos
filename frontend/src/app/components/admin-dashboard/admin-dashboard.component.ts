@@ -286,8 +286,14 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       teamName: suggestion.teamName,
       folder: suggestion.eps || 'SUPERLEAGUE'
     };
+    if (suggestion.id) {
+      queryParams.suggestionId = suggestion.id;
+    }
     if (suggestion.teamId) {
       queryParams.teamId = suggestion.teamId;
+    }
+    if (suggestion.url) {
+      queryParams.logoUrl = suggestion.url;
     }
     this.router.navigate(['/admin/upload-logo'], { queryParams });
   }

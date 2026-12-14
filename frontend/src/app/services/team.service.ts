@@ -1,10 +1,11 @@
+import { leagueBadge } from './league-badge';
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, forkJoin } from 'rxjs';
 import { catchError, map, shareReplay, tap, retry } from 'rxjs/operators';
 import { Team } from '../models/team';
-import { League } from '../models/league';
+import { Gender, League, Sport } from '../models/league';
 import { TagService } from './tag.service';
 
 import { environment } from '../../environments/environment';
@@ -45,7 +46,12 @@ export class TeamService {
       map(manifest => {
         const pathMap = new Map<string, string>();
         manifest.forEach(item => {
-          pathMap.set(item.name, item.path);
+          const sport = item.sport || 'FOOTBALL';
+          const gender = item.gender || 'MEN';
+          pathMap.set(`${sport}:${gender}:${item.name}`, item.path);
+          if (!pathMap.has(item.name)) {
+            pathMap.set(item.name, item.path);
+          }
         });
         return pathMap;
       }),
@@ -61,8 +67,10 @@ export class TeamService {
     return this.manifestPaths$;
   }
 
-  getTeams(league?: string, searchTerm?: string, page: number = 0, size: number = 50, forceRefresh: boolean = false): Observable<Page<Team>> {
+  getTeams(league?: string, searchTerm?: string, page: number = 0, size: number = 50, forceRefresh: boolean = false, sport?: Sport, gender?: Gender): Observable<Page<Team>> {
     let url = `${this.apiUrl}?page=${page}&size=${size}`;
+    if (sport) url += `&sport=${encodeURIComponent(sport)}`;
+    if (gender) url += `&gender=${encodeURIComponent(gender)}`;
     if (league) url += `&league=${encodeURIComponent(league)}`;
     if (searchTerm) url += `&search=${encodeURIComponent(searchTerm)}`;
     if (forceRefresh && isPlatformBrowser(this.platformId)) {
@@ -100,12 +108,12 @@ export class TeamService {
           if (Team.historicalLogos) {
             Team.historicalLogos = Team.historicalLogos.map(logo => ({
               ...logo,
-              path: logo.path || manifestPaths.get(Team.name) || ''
+              path: logo.path || manifestPaths.get(`${Team.sport || 'FOOTBALL'}:${Team.gender || 'MEN'}:${Team.name}`) || manifestPaths.get(Team.name) || ''
             }));
           }
           return {
             ...Team,
-            path: Team.primaryLogo?.path || manifestPaths.get(Team.name),
+            path: Team.primaryLogo?.path || manifestPaths.get(`${Team.sport || 'FOOTBALL'}:${Team.gender || 'MEN'}:${Team.name}`) || manifestPaths.get(Team.name),
             tags: this.tagService.getTeamTags(Team.id)
           };
         });
@@ -133,12 +141,12 @@ export class TeamService {
           if (Team.historicalLogos) {
             Team.historicalLogos = Team.historicalLogos.map(logo => ({
               ...logo,
-              path: logo.path || manifestPaths.get(Team.name) || ''
+              path: logo.path || manifestPaths.get(`${Team.sport || 'FOOTBALL'}:${Team.gender || 'MEN'}:${Team.name}`) || manifestPaths.get(Team.name) || ''
             }));
           }
           return {
             ...Team,
-            path: Team.primaryLogo?.path || manifestPaths.get(Team.name),
+            path: Team.primaryLogo?.path || manifestPaths.get(`${Team.sport || 'FOOTBALL'}:${Team.gender || 'MEN'}:${Team.name}`) || manifestPaths.get(Team.name),
             tags: this.tagService.getTeamTags(Team.id)
           };
         });
@@ -181,82 +189,28 @@ export class TeamService {
     return this.http.delete<Team>(`${this.apiUrl}/${teamId}/historical-logos/${logoId}`);
   }
 
-  getLeagues(): Observable<League[]> {
-    return this.http.get<League[]>(`${environment.apiUrl}/leagues`).pipe(
+  private readonly leagueNames = new Map<string, string>();
+
+  getLeagueDisplayName(id: string): string {
+    return this.leagueNames.get(id) ??
+      id.replace(/-(football|volleyball)-(men|women)$/i, '').replace(/-/g, ' ').toUpperCase();
+  }
+
+  getLeagues(sport?: Sport, gender?: Gender): Observable<League[]> {
+    let url = `${environment.apiUrl}/leagues`;
+    const params: string[] = [];
+    if (sport) params.push(`sport=${encodeURIComponent(sport)}`);
+    if (gender) params.push(`gender=${encodeURIComponent(gender)}`);
+    if (params.length > 0) url += `?${params.join('&')}`;
+    return this.http.get<League[]>(url).pipe(
+      tap(leagues => leagues.forEach(league => this.leagueNames.set(league.id, league.name))),
       retry({ count: 3, delay: 2000 }),
       shareReplay(1)
     );
   }
 
-  getLeagueTeamPath(leagueName: string): string {
-    // Map league names to their Team file names
-    const leagueTeamMap: { [key: string]: string } = {
-      'SUPERLEAGUE': 'SUPERLEAGUE.png',
-      'SUPERLEAGUE 2': 'SUPERLEAGUE 2.png',
-      'Γ ΕΘΝΙΚΗ': 'Γ ΕΘΝΙΚΗ.png',
-      'ΕΠΣ ΑΘΗΝΩΝ': 'ΕΠΣ ΑΘΗΝΩΝ.png',
-      'ΕΠΣ ΠΕΙΡΑΙΑ': 'ΕΠΣ ΠΕΙΡΑΙΑ.png',
-      'ΕΠΣ ΑΝΑΤΟΛΙΚΗΣ ΑΤΤΙΚΗΣ': 'ΕΠΣ ΑΝΑΤΟΛΙΚΗΣ ΑΤΤΙΚΗΣ.png',
-      'ΕΠΣ ΔΥΤΙΚΗΣ ΑΤΤΙΚΗΣ': 'ΕΠΣ ΔΥΤΙΚΗΣ ΑΤΤΙΚΗΣ.png',
-      'ΕΠΣ ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ': 'ΕΠΣ ΑΙΤΩΛΟΑΚΑΡΝΑΝΙΑΣ.png',
-      'ΕΠΣ ΑΡΓΟΛΙΔΑΣ': 'ΕΠΣ ΑΡΓΟΛΙΔΑΣ.png',
-      'ΕΠΣ ΑΡΚΑΔΙΑΣ': 'ΕΠΣ ΑΡΚΑΔΙΑΣ.png',
-      'ΕΠΣ ΑΡΤΑΣ': 'ΕΠΣ ΑΡΤΑΣ.png',
-      'ΕΠΣ ΑΧΑΪΑΣ': 'ΕΠΣ ΑΧΑΪΑΣ.png',
-      'ΕΠΣ ΒΟΙΩΤΙΑΣ': 'ΕΠΣ ΒΟΙΩΤΙΑΣ.png',
-      'ΕΠΣ ΔΡΑΜΑΣ': 'ΕΠΣ ΔΡΑΜΑΣ.png',
-      'ΕΠΣ ΔΩΔΕΚΑΝΗΣΟΥ': 'ΕΠΣ ΔΩΔΕΚΑΝΗΣΟΥ.png',
-      'ΕΠΣ ΕΒΡΟΥ': 'ΕΠΣ ΕΒΡΟΥ.png',
-      'ΕΠΣ ΕΥΒΟΙΑΣ': 'ΕΠΣ ΕΥΒΟΙΑΣ.png',
-      'ΕΠΣ ΕΥΡΥΤΑΝΙΑΣ': 'ΕΠΣ ΕΥΡΥΤΑΝΙΑΣ.png',
-      'ΕΠΣ ΕΥΡΩΠΑ': 'ΕΠΣ ΕΥΡΩΠΑ.png',
-      'ΕΠΣ ΗΛΕΙΑΣ': 'ΕΠΣ ΗΛΕΙΑΣ.png',
-      'ΕΠΣ ΗΜΑΘΙΑΣ': 'ΕΠΣ ΗΜΑΘΙΑΣ.png',
-      'ΕΠΣ ΗΠΕΙΡΟΥ': 'ΕΠΣ ΗΠΕΙΡΟΥ.png',
-      'ΕΠΣ ΗΡΑΚΛΕΙΟΥ': 'ΕΠΣ ΗΡΑΚΛΕΙΟΥ.png',
-      'ΕΠΣ ΘΕΣΠΡΩΤΙΑΣ': 'ΕΠΣ ΘΕΣΠΡΩΤΙΑΣ.png',
-      'ΕΠΣ ΘΕΣΣΑΛΙΑΣ': 'ΕΠΣ ΘΕΣΣΑΛΙΑΣ.png',
-      'ΕΠΣ ΘΡΑΚΗΣ': 'ΕΠΣ ΘΡΑΚΗΣ.png',
-      'ΕΠΣ ΚΑΒΑΛΑΣ': 'ΕΠΣ ΚΑΒΑΛΑΣ.png',
-      'ΕΠΣ ΚΑΡΔΙΤΣΑΣ': 'ΕΠΣ ΚΑΡΔΙΤΣΑΣ.png',
-      'ΕΠΣ ΚΑΣΤΟΡΙΑΣ': 'ΕΠΣ ΚΑΣΤΟΡΙΑΣ.png',
-      'ΕΠΣ ΚΕΦΑΛΛΗΝΙΑΣ-ΙΘΑΚΗΣ': 'ΕΠΣ ΚΕΦΑΛΛΗΝΙΑΣ-ΙΘΑΚΗΣ.png',
-      'ΕΠΣ ΚΙΛΚΙΣ': 'ΕΠΣ ΚΙΛΚΙΣ.png',
-      'ΕΠΣ ΚΟΖΑΝΗΣ': 'ΕΠΣ ΚΟΖΑΝΗΣ.png',
-      'ΕΠΣ ΚΟΡΙΝΘΙΑΣ': 'ΕΠΣ ΚΟΡΙΝΘΙΑΣ.png',
-      'ΕΠΣ ΚΥΚΛΑΔΩΝ': 'ΕΠΣ ΚΥΚΛΑΔΩΝ.png',
-      'ΕΠΣ ΛΑΚΩΝΙΑΣ': 'ΕΠΣ ΛΑΚΩΝΙΑΣ.png',
-      'ΕΠΣ ΛΑΡΙΣΑΣ': 'ΕΠΣ ΛΑΡΙΣΑΣ.png',
-      'ΕΠΣ ΛΑΣΙΘΙΟΥ': 'ΕΠΣ ΛΑΣΙΘΙΟΥ.png',
-      'ΕΠΣ ΛΕΣΒΟΥ-ΛΗΜΝΟΥ': 'ΕΠΣ ΛΕΣΒΟΥ-ΛΗΜΝΟΥ.png',
-      'ΕΠΣ ΜΑΚΕΔΟΝΙΑΣ': 'ΕΠΣ ΜΑΚΕΔΟΝΙΑΣ.png',
-      'ΕΠΣ ΜΕΣΣΗΝΙΑΣ': 'ΕΠΣ ΜΕΣΣΗΝΙΑΣ.png',
-      'ΕΠΣ ΞΑΝΘΗΣ': 'ΕΠΣ ΞΑΝΘΗΣ.png',
-      'ΕΠΣ ΠΕΛΛΑΣ': 'ΕΠΣ ΠΕΛΛΑΣ.png',
-      'ΕΠΣ ΠΙΕΡΙΑΣ': 'ΕΠΣ ΠΙΕΡΙΑΣ.png',
-      'ΕΠΣ ΠΡΕΒΕΖΑΣ-ΛΕΥΚΑΔΑΣ': 'ΕΠΣ ΠΡΕΒΕΖΑΣ-ΛΕΥΚΑΔΑΣ.png',
-      'ΕΠΣ ΡΕΘΥΜΝΟΥ': 'ΕΠΣ ΡΕΘΥΜΝΟΥ.png',
-      'ΕΠΣ ΣΑΜΟΥ': 'ΕΠΣ ΣΑΜΟΥ.png',
-      'ΕΠΣ ΣΕΡΡΩΝ': 'ΕΠΣ ΣΕΡΡΩΝ.png',
-      'ΕΠΣ ΤΡΙΚΑΛΩΝ': 'ΕΠΣ ΤΡΙΚΑΛΩΝ.png',
-      'ΕΠΣ ΦΘΙΩΤΙΔΑΣ': 'ΕΠΣ ΦΘΙΩΤΙΔΑΣ.png',
-      'ΕΠΣ ΦΛΩΡΙΝΑΣ': 'ΕΠΣ ΦΛΩΡΙΝΑΣ.png',
-      'ΕΠΣ ΦΩΚΙΔΑΣ': 'ΕΠΣ ΦΩΚΙΔΑΣ.png',
-      'ΕΠΣ ΧΑΛΚΙΔΙΚΗΣ': 'ΕΠΣ ΧΑΛΚΙΔΙΚΗΣ.png',
-      'ΕΠΣ ΧΑΝΙΩΝ': 'ΕΠΣ ΧΑΝΙΩΝ.png',
-      'ΕΠΣ ΧΙΟΥ': 'ΕΠΣ ΧΙΟΥ.png',
-      'ΕΠΣ ΖΑΚΥΝΘΟΥ': 'ΕΠΣ ΖΑΚΥΝΘΟΥ.png',
-      'ΕΠΣ ΚΕΡΚΥΡΑΣ': 'ΕΠΣ ΚΕΡΚΥΡΑΣ.png',
-      'ΕΠΣ ΓΡΕΒΕΝΩΝ': 'ΕΠΣ ΓΡΕΒΕΝΩΝ.png'
-    };
-
-    const TeamFileName = leagueTeamMap[leagueName];
-    if (TeamFileName) {
-      return `/assets/league-logos/${TeamFileName}`;
-    }
-
-    // Return a default Team or null if no mapping exists
-    return '/assets/league-logos/default-league.png';
+  getLeagueTeamPath(nameOrId: string, sport?: Sport, gender?: Gender): string {
+    return leagueBadge(nameOrId, sport, gender);
   }
 
   getAllTeams(page: number = 0, size: number = 1000, forceRefresh: boolean = false): Observable<Page<Team>> {

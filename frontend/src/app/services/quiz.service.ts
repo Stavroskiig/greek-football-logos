@@ -37,7 +37,9 @@ export class QuizService {
   createNewGame(settings: QuizSettings): Observable<QuizGame> {
     console.log('Creating new game with settings:', settings);
 
-    const url = `${this.apiUrl}/generate?mode=${settings.mode}&difficulty=${settings.difficulty}&count=${settings.questionCount}`;
+    const sport = settings.sport || 'FOOTBALL';
+    const gender = settings.gender || 'MEN';
+    const url = `${this.apiUrl}/generate?mode=${settings.mode}&difficulty=${settings.difficulty}&count=${settings.questionCount}&sport=${sport}&gender=${gender}`;
 
     return forkJoin({
       questions: this.http.get<QuizQuestion[]>(url),
@@ -48,7 +50,7 @@ export class QuizService {
         
         // Resolve actual logo paths from manifest using logoName (which backend now sends in logoPath field)
         questions.forEach(q => {
-          q.logoPath = paths.get(q.logoPath) || q.logoPath;
+          q.logoPath = paths.get(`${sport}:${gender}:${q.logoPath}`) || paths.get(q.logoPath) || q.logoPath;
         });
 
         const game: QuizGame = {

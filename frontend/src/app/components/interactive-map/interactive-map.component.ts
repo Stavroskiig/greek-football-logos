@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
 import { ThemeService } from '../../services/theme.service';
 import { TeamService } from '../../services/team.service';
+import { Gender, Sport } from '../../models/league';
 import * as L from 'leaflet';
 
 // Types for our locations JSON
@@ -39,8 +40,20 @@ export class InteractiveMapComponent implements AfterViewInit, OnDestroy {
   private allLocations: TeamLocation[] = []; // Store all teams locally
   private markerLayerGroup!: L.LayerGroup; // Group to manage active markers
 
+  activeSport: Sport = 'FOOTBALL';
+  activeGender: Gender = 'MEN';
   activeLeague: string = 'SUPERLEAGUE';
   availableLeagues: string[] = ['SUPERLEAGUE', 'SUPERLEAGUE 2', 'Γ ΕΘΝΙΚΗ'];
+
+  setSport(sport: Sport): void {
+    if (this.activeSport === sport) return;
+    this.activeSport = sport;
+    this.availableLeagues = sport === 'VOLLEYBALL'
+      ? ['VOLLEY LEAGUE', 'PRE LEAGUE', 'Α2 ΕΘΝΙΚΗ']
+      : ['SUPERLEAGUE', 'SUPERLEAGUE 2', 'Γ ΕΘΝΙΚΗ'];
+    this.activeLeague = this.availableLeagues[0];
+    this.loadTeamsForLeague(this.activeLeague);
+  }
 
   selectedTeam: TeamLocation | null = null;
   selectedTeamLogoUrl: string = '';
@@ -117,22 +130,24 @@ export class InteractiveMapComponent implements AfterViewInit, OnDestroy {
   }
 
   private getLeagueId(leagueName: string): string {
+    const isDefaultMenFootball = this.activeSport === 'FOOTBALL' && this.activeGender === 'MEN';
+    const suffix = isDefaultMenFootball ? '' : `-${this.activeSport.toLowerCase()}-${this.activeGender.toLowerCase()}`;
     switch (leagueName) {
-      case 'SUPERLEAGUE': return 'superleague';
-      case 'SUPERLEAGUE 2': return 'superleague-2';
-      case 'Γ ΕΘΝΙΚΗ': return 'γ-εθνικη';
-      default: 
+      case 'SUPERLEAGUE': return 'superleague' + suffix;
+      case 'SUPERLEAGUE 2': return 'superleague-2' + suffix;
+      case 'Γ ΕΘΝΙΚΗ': return 'γ-εθνικη' + suffix;
+      default:
         return leagueName.toLowerCase()
           .replace(/[\u0300-\u036f]/g, "") // remove diacritics
           .replace(/[^a-z0-9α-ωά-ώ]+/g, "-")
-          .replace(/^-+|-+$/g, "");
+          .replace(/^-+|-+$/g, "") + suffix;
     }
   }
 
   private loadTeamsForLeague(league: string): void {
     const leagueId = this.getLeagueId(league);
     // Fetch all teams for the selected league from the database
-    this.teamService.getTeams(leagueId, undefined, 0, 1000).subscribe({
+    this.teamService.getTeams(leagueId, undefined, 0, 1000, false, this.activeSport, this.activeGender).subscribe({
       next: (dbTeams) => {
         // Create a map of team locations by name/id for quick lookup
         const locationMap = new Map<string, TeamLocation>();

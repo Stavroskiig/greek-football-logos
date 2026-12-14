@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import emailjs from '@emailjs/browser';
 import { Observable, from, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Gender, Sport } from '../models/league';
 
 export interface LogoSuggestion {
   id?: number;
@@ -12,6 +13,8 @@ export interface LogoSuggestion {
   url?: string;
   isNewTeam?: boolean;
   teamId?: string;
+  sport?: Sport;
+  gender?: Gender;
   createdAt?: string;
   status?: 'PENDING' | 'APPROVED' | 'REJECTED';
 }
@@ -58,19 +61,35 @@ export class LogoSuggestionService {
     return this.http.get<SuggestionAuditLog[]>(`${this.apiUrl}/audit-logs${params}`);
   }
 
-  submitSuggestion(formData: FormData): Observable<any> {
-    return from(this.sendEmailsAndSave(formData));
+  submitSuggestion(data: FormData | LogoSuggestion): Observable<any> {
+    return from(this.sendEmailsAndSave(data));
   }
 
-  private async sendEmailsAndSave(formData: FormData): Promise<any> {
-    const submitterEmail = formData.get('senderEmail') as string;
-    const teamName = formData.get('teamName') as string;
-    const eps = formData.get('eps') as string;
-    const url = formData.get('url') as string;
-    const isNewTeam = formData.get('isNewTeam') === 'true';
-    const teamId = formData.get('teamId') as string || undefined;
+  private async sendEmailsAndSave(data: FormData | LogoSuggestion): Promise<any> {
+    let submitterEmail: string;
+    let teamName: string;
+    let eps: string | undefined;
+    let url: string | undefined;
+    let isNewTeam: boolean;
+    let teamId: string | undefined;
 
-    console.log('Processing submission:', { submitterEmail, teamName, eps, url, isNewTeam, teamId });
+    if (data instanceof FormData) {
+      submitterEmail = (data.get('senderEmail') as string) || '';
+      teamName = (data.get('teamName') as string) || '';
+      eps = (data.get('eps') as string) || undefined;
+      url = (data.get('url') as string) || undefined;
+      isNewTeam = data.get('isNewTeam') === 'true';
+      teamId = (data.get('teamId') as string) || undefined;
+    } else {
+      submitterEmail = data.senderEmail || '';
+      teamName = data.teamName || '';
+      eps = data.eps;
+      url = data.url;
+      isNewTeam = !!data.isNewTeam;
+      teamId = data.teamId;
+    }
+
+    console.log('Processing submission:', { submitterEmail, teamName, eps, isNewTeam, teamId, hasUrl: !!url });
 
     // Save suggestion to backend
     const suggestionPayload: LogoSuggestion = {
@@ -92,14 +111,19 @@ export class LogoSuggestionService {
       console.error('Failed to save suggestion to backend database:', dbError);
     }
 
+    // Prepare email safe URL (prevent giant data URLs from overflowing email template limits)
+    const emailSafeUrl = url && url.startsWith('data:')
+      ? '(Direct Image File Upload - viewable in Admin Dashboard)'
+      : (url || 'No URL provided');
+
     // 1. Send notification to admin with all details (resilient - don't block submission if email provider fails)
     let adminEmailSent = false;
     try {
       const adminResponse = await this.sendAdminNotification(
         submitterEmail,
         teamName,
-        eps,
-        url
+        eps || 'N/A',
+        emailSafeUrl
       );
       adminEmailSent = true;
       console.log('Admin notification sent:', adminResponse);
@@ -109,7 +133,7 @@ export class LogoSuggestionService {
 
     // 2. Send thank you email to submitter (resilient)
     try {
-      const thankYouResponse = await this.sendThankYouEmail(submitterEmail, teamName, eps);
+      const thankYouResponse = await this.sendThankYouEmail(submitterEmail, teamName, eps || 'N/A');
       console.log('Thank you email sent:', thankYouResponse);
     } catch (thankYouError) {
       console.warn('Failed to send thank you email:', thankYouError);

@@ -2,6 +2,24 @@
     <!-- Header / League Selector -->
     <div
         class="w-full bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 p-4 z-10 flex flex-nowrap overflow-x-auto gap-2 items-center custom-scrollbar">
+        <div class="flex items-center gap-1 pr-3 mr-1 border-r border-gray-200 dark:border-gray-700 shrink-0">
+            <button (click)="setSport('FOOTBALL')"
+                [class.bg-blue-600]="activeSport === 'FOOTBALL'" [class.text-white]="activeSport === 'FOOTBALL'"
+                [class.bg-gray-100]="activeSport !== 'FOOTBALL'" [class.dark:bg-gray-700]="activeSport !== 'FOOTBALL'"
+                [class.text-gray-700]="activeSport !== 'FOOTBALL'" [class.dark:text-gray-200]="activeSport !== 'FOOTBALL'"
+                class="px-3 py-2 rounded-xl text-sm font-bold transition inline-flex items-center gap-1.5">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">sports_soccer</span>
+                <span>{{ 'sport.football' | translate }}</span>
+            </button>
+            <button (click)="setSport('VOLLEYBALL')"
+                [class.bg-blue-600]="activeSport === 'VOLLEYBALL'" [class.text-white]="activeSport === 'VOLLEYBALL'"
+                [class.bg-gray-100]="activeSport !== 'VOLLEYBALL'" [class.dark:bg-gray-700]="activeSport !== 'VOLLEYBALL'"
+                [class.text-gray-700]="activeSport !== 'VOLLEYBALL'" [class.dark:text-gray-200]="activeSport !== 'VOLLEYBALL'"
+                class="px-3 py-2 rounded-xl text-sm font-bold transition inline-flex items-center gap-1.5">
+                <span class="material-symbols-rounded text-[18px]" aria-hidden="true">sports_volleyball</span>
+                <span>{{ 'sport.volleyball' | translate }}</span>
+            </button>
+        </div>
         <button *ngFor="let league of availableLeagues" (click)="setLeague(league)"
             [class.bg-blue-600]="activeLeague === league" [class.text-white]="activeLeague === league"
             [class.shadow-md]="activeLeague === league" [class.hover:bg-blue-700]="activeLeague === league"

@@ -87,6 +87,16 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Sport -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Sport</label>
+          <select [(ngModel)]="settings.sport"
+            class="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option value="FOOTBALL">⚽ Football (Men)</option>
+            <option value="VOLLEYBALL">🏐 Volleyball (Men)</option>
+          </select>
+        </div>
+
         <!-- Game Mode -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Game Mode</label>

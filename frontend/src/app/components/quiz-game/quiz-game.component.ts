@@ -89,6 +89,12 @@ export class QuizGameComponent implements OnInit, OnDestroy {
       if (params['blur'] !== undefined) {
         this.settings.logoBlur = params['blur'] === 'true';
       }
+      if (params['sport']) {
+        this.settings.sport = params['sport'] as any;
+      }
+      if (params['gender']) {
+        this.settings.gender = params['gender'] as any;
+      }
     });
   }
 

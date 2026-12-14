@@ -1,6 +1,8 @@
 package com.gfl.api.controller;
 
 import com.gfl.api.dto.LogoUploadResponseDTO;
+import com.gfl.api.model.Gender;
+import com.gfl.api.model.Sport;
 import com.gfl.api.model.Team;
 import com.gfl.api.model.TeamLogo;
 import com.gfl.api.repository.TeamRepository;
@@ -87,8 +89,50 @@ public class LogoUploadController {
             "ΕΠΣ ΧΙΟΥ"
     );
 
+    private static final List<String> VOLLEYBALL_MEN_FOLDERS = Arrays.asList(
+            "VOLLEY LEAGUE",
+            "PRE LEAGUE",
+            "Α2 ΕΘΝΙΚΗ",
+            "Β ΕΘΝΙΚΗ",
+            "Ε.Σ.ΠΕ. ΚΕΝΤΡΙΚΗΣ ΕΛΛΑΔΑΣ",
+            "Ε.Σ.Π.Α.Α.Α.",
+            "Ε.Σ.ΠΕ.Δ.Α.",
+            "Ε.ΠΕ.Σ.Θ.",
+            "Ε.Σ.ΠΕ.Δ.Ε.",
+            "Ε.Σ.ΠΕ.Π.",
+            "Ε.Σ.ΠΕ.ΘΡ.Α.Μ.",
+            "Ε.Σ.ΠΕ. ΚΡΗΤΗΣ",
+            "history"
+    );
+
+    private static final List<String> WOMEN_FOOTBALL_FOLDERS = Arrays.asList(
+            "Α ΕΘΝΙΚΗ ΓΥΝΑΙΚΩΝ",
+            "Β ΕΘΝΙΚΗ ΓΥΝΑΙΚΩΝ",
+            "Γ ΕΘΝΙΚΗ ΓΥΝΑΙΚΩΝ",
+            "history"
+    );
+
+    private static final List<String> WOMEN_VOLLEYBALL_FOLDERS = Arrays.asList(
+            "VOLLEY LEAGUE ΓΥΝΑΙΚΩΝ",
+            "PRE LEAGUE ΓΥΝΑΙΚΩΝ",
+            "Α2 ΕΘΝΙΚΗ ΓΥΝΑΙΚΩΝ",
+            "Β ΕΘΝΙΚΗ ΓΥΝΑΙΚΩΝ",
+            "history"
+    );
+
     @GetMapping("/folders")
-    public ResponseEntity<List<String>> getAvailableFolders() {
+    public ResponseEntity<List<String>> getAvailableFolders(
+            @RequestParam(defaultValue = "FOOTBALL") Sport sport,
+            @RequestParam(defaultValue = "MEN") Gender gender) {
+        if (sport == Sport.VOLLEYBALL && gender == Gender.MEN) {
+            return ResponseEntity.ok(VOLLEYBALL_MEN_FOLDERS);
+        }
+        if (sport == Sport.VOLLEYBALL && gender == Gender.WOMEN) {
+            return ResponseEntity.ok(WOMEN_VOLLEYBALL_FOLDERS);
+        }
+        if (sport == Sport.FOOTBALL && gender == Gender.WOMEN) {
+            return ResponseEntity.ok(WOMEN_FOOTBALL_FOLDERS);
+        }
         return ResponseEntity.ok(STANDARD_FOLDERS);
     }
 
@@ -96,6 +140,8 @@ public class LogoUploadController {
     public ResponseEntity<LogoUploadResponseDTO> uploadLogo(
             @RequestParam("file") MultipartFile file,
             @RequestParam("league") String league,
+            @RequestParam(value = "sport", defaultValue = "FOOTBALL") Sport sport,
+            @RequestParam(value = "gender", defaultValue = "MEN") Gender gender,
             @RequestParam(value = "teamId", required = false) String teamId,
             @RequestParam(value = "filename", required = false) String customFilename,
             @RequestParam(value = "isHistorical", defaultValue = "false") boolean isHistorical,
@@ -134,11 +180,17 @@ public class LogoUploadController {
 
             // Sanitize filename for git/filesystem
             String cleanFilename = sanitizeFilename(baseName) + extension;
-            String cleanLeague = league != null && !league.trim().isEmpty() ? league.trim() : "SUPERLEAGUE";
+            String defaultLeague = sport == Sport.VOLLEYBALL ? "VOLLEY LEAGUE" : "SUPERLEAGUE";
+            String cleanLeague = league != null && !league.trim().isEmpty() ? league.trim() : defaultLeague;
+
+            boolean isDefaultMenFootball = (sport == Sport.FOOTBALL && gender == Gender.MEN);
+            String categoryPrefix = isDefaultMenFootball
+                    ? ""
+                    : sport.name().toLowerCase() + "/" + gender.name().toLowerCase() + "/";
 
             // Relative path in git repository and in Angular assets
-            String repoPath = "frontend/src/assets/logos/" + cleanLeague + "/" + cleanFilename;
-            String appPath = "assets/logos/" + cleanLeague + "/" + cleanFilename;
+            String repoPath = "frontend/src/assets/logos/" + categoryPrefix + cleanLeague + "/" + cleanFilename;
+            String appPath = "assets/logos/" + categoryPrefix + cleanLeague + "/" + cleanFilename;
 
             String commitMessage = String.format("admin: upload logo %s to %s", cleanFilename, cleanLeague);
             GitHubService.CommitResult commitResult = gitHubService.commitFile(repoPath, file.getBytes(), commitMessage);

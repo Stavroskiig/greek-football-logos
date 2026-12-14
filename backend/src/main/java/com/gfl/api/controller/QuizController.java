@@ -1,6 +1,8 @@
 package com.gfl.api.controller;
 
 import com.gfl.api.dto.QuizQuestionDTO;
+import com.gfl.api.model.Gender;
+import com.gfl.api.model.Sport;
 import com.gfl.api.service.QuizService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,12 +24,14 @@ public class QuizController {
     public ResponseEntity<List<QuizQuestionDTO>> generateQuiz(
             @RequestParam(defaultValue = "guess-team") String mode,
             @RequestParam(defaultValue = "mixed") String difficulty,
-            @RequestParam(defaultValue = "10") int count) {
+            @RequestParam(defaultValue = "10") int count,
+            @RequestParam(defaultValue = "FOOTBALL") Sport sport,
+            @RequestParam(defaultValue = "MEN") Gender gender) {
 
         // Ensure count is within reasonable bounds
         int safeCount = Math.min(Math.max(count, 1), 50);
 
-        List<QuizQuestionDTO> questions = quizService.generateQuiz(mode, difficulty, safeCount);
+        List<QuizQuestionDTO> questions = quizService.generateQuiz(mode, difficulty, safeCount, sport, gender);
 
         // Cache for 5 minutes since these are random anyway? No, we don't want to cache
         // random quiz generation per user.

@@ -1,4 +1,4 @@
-import { League } from './league';
+import { Gender, League, Sport } from './league';
 import { Logo } from './logo';
 
 export interface Stadium {
@@ -37,6 +37,8 @@ export interface Team {
   historyEn?: string;
   historyEl?: string;
   website?: string;
+  sport?: Sport;
+  gender?: Gender;
   league?: League;
   primaryLogo?: Logo;
   historicalLogos?: Logo[];

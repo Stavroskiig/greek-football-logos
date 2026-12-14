@@ -21,15 +21,25 @@ public class LogoSuggestion {
 
     private String eps;
 
+    @Column(columnDefinition = "TEXT")
     private String logoImagePath;
 
     private String senderEmail;
 
+    @Column(columnDefinition = "TEXT")
     private String url;
 
     private Boolean isNewTeam;
 
     private String teamId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Sport sport = Sport.FOOTBALL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender = Gender.MEN;
 
     private LocalDateTime createdAt;
 

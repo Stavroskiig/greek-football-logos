@@ -16,7 +16,11 @@ import { InteractiveMapComponent } from './components/interactive-map/interactiv
 import { AdminStadiumManagerComponent } from './components/admin-stadium-manager/admin-stadium-manager.component';
 
 export const routes: Routes = [
-  { path: '', component: LogoDisplayComponent },
+  { path: '', component: LogoDisplayComponent, data: { sport: 'FOOTBALL', gender: 'MEN' } },
+  { path: 'football', component: LogoDisplayComponent, data: { sport: 'FOOTBALL', gender: 'MEN' } },
+  { path: 'volleyball', component: LogoDisplayComponent, data: { sport: 'VOLLEYBALL', gender: 'MEN' } },
+  { path: 'women/football', component: LogoDisplayComponent, data: { sport: 'FOOTBALL', gender: 'WOMEN' } },
+  { path: 'women/volleyball', component: LogoDisplayComponent, data: { sport: 'VOLLEYBALL', gender: 'WOMEN' } },
   { path: 'misc', component: MiscDisplayComponent },
   { path: 'suggest', component: LogoSuggestionComponent },
   { path: 'manage-tags', component: TagManagerComponent },

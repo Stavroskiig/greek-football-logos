@@ -1,8 +1,62 @@
-<main class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
-  <div>
+<main class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200 py-6">
+  <!-- Collapsible Floating Edge-Left Sidebar (Sport & Gender) -->
+  <aside class="sport-sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-top">
+      <span class="sidebar-brand">{{ 'suggest.sport' | translate }}</span>
+      <button type="button" class="sidebar-toggler" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+        <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+      </button>
+      <button type="button" class="mobile-menu-toggler" (click)="toggleMobileMenu()" aria-label="Toggle sport menu">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">{{ isMobileMenuOpen ? 'close' : 'menu' }}</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" [class.mobile-hidden]="!isMobileMenuOpen">
+      <!-- Primary: Sports -->
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="sport === 'FOOTBALL'" (click)="selectSport('FOOTBALL')">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">sports_soccer</span>
+            <span class="nav-label">{{ 'sport.football' | translate }}</span>
+          </button>
+          <span class="nav-tooltip">{{ 'sport.football' | translate }}</span>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="sport === 'VOLLEYBALL'" (click)="selectSport('VOLLEYBALL')">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">sports_volleyball</span>
+            <span class="nav-label">{{ 'sport.volleyball' | translate }}</span>
+          </button>
+          <span class="nav-tooltip">{{ 'sport.volleyball' | translate }}</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Secondary: Men / Women Toggle -->
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="gender === 'MEN'" (click)="selectGender('MEN')">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">male</span>
+            <span class="nav-label">{{ 'gender.men' | translate }}</span>
+          </button>
+          <span class="nav-tooltip">{{ 'gender.men' | translate }}</span>
+        </li>
+        <li class="nav-item">
+          <button type="button" class="nav-link" [class.active]="gender === 'WOMEN'" (click)="selectGender('WOMEN')">
+            <span class="nav-icon material-symbols-rounded" aria-hidden="true">female</span>
+            <span class="nav-label">{{ 'gender.women' | translate }}</span>
+          </button>
+          <span class="nav-tooltip">{{ 'gender.women' | translate }}</span>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Gallery Content (original centered width) -->
+  <div class="max-w-[1200px] mx-auto px-4">
 
     <!-- Historical Logos Announcement Banner -->
-    <div *ngIf="showHistoryBanner" class="max-w-[1200px] mx-auto mb-6 px-4">
+    <div *ngIf="showHistoryBanner" class="max-w-[1200px] mx-auto mb-6">
       <div class="relative bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl shadow-md p-4 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="bg-white/20 p-2 rounded-lg shrink-0">
@@ -46,7 +100,7 @@
 
         <!-- League Selector -->
         <div class="w-full lg:w-64 shrink-0">
-          <app-league-selector [selectedLeague]="selectedLeague"
+          <app-league-selector [selectedLeague]="selectedLeague" [sport]="sport" [gender]="gender"
             (leagueChange)="onLeagueChange($event)"></app-league-selector>
         </div>
       </div>
@@ -119,11 +173,14 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 15c-2.34 0-4.47-.881-6.08-2.33" />
         </svg>
-        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-gray-100">{{ 'search.no_teams' | translate }}</h3>
-        <p class="mt-2 text-gray-500 dark:text-gray-400">{{ 'search.try_adjusting' | translate }}</p>
+        <h3 class="mt-4 text-lg font-medium text-gray-900 dark:text-gray-100">{{ (gender === 'WOMEN' && !searchTerm && !selectedLeague) ? ('category.womenComingSoonTitle' | translate) : ('search.no_teams' | translate) }}</h3>
+        <p class="mt-2 text-gray-500 dark:text-gray-400">{{ (gender === 'WOMEN' && !searchTerm && !selectedLeague) ? ('category.womenComingSoonDesc' | translate) : ('search.try_adjusting' | translate) }}</p>
+        <a *ngIf="gender === 'WOMEN' && !searchTerm && !selectedLeague" routerLink="/suggest"
+          class="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+          {{ 'nav.suggest' | translate }}
+        </a>
       </div>
     </section>
 
   </div>
-
 </main>

@@ -40,6 +40,12 @@
             Upload Another Logo
           </button>
         </div>
+        <div *ngIf="sourceSuggestionApproved" class="mt-3 p-2 bg-green-100 dark:bg-green-900/60 rounded-lg text-xs font-semibold text-green-900 dark:text-green-200 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Fan Suggestion #{{ sourceSuggestionId }} has been automatically marked as APPROVED in the database!
+        </div>
         <p class="mt-3 text-xs text-green-600 dark:text-green-400">
           ⏳ Vercel will automatically redeploy and generate the updated manifest within 1–2 minutes.
         </p>
@@ -55,6 +61,36 @@
     <div class="text-sm">
       <strong>Error:</strong> {{ errorMessage }}
     </div>
+  </div>
+
+  <!-- Fan Suggestion Source Banner -->
+  <div *ngIf="sourceSuggestionId" class="mb-6 p-4 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-2xl flex items-center justify-between gap-3 shadow-xs">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold text-blue-900 dark:text-blue-100 flex items-center gap-2">
+          <span>Reviewing Fan Suggestion #{{ sourceSuggestionId }}</span>
+          <span *ngIf="isLoadingSuggestedLogo" class="text-xs font-normal text-blue-600 dark:text-blue-400 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+            Fetching image...
+          </span>
+        </div>
+        <div class="text-xs text-blue-700 dark:text-blue-300 truncate">
+          Publishing this logo will automatically mark Suggestion #{{ sourceSuggestionId }} as <strong>APPROVED</strong>.
+        </div>
+      </div>
+    </div>
+    <a *ngIf="sourceLogoUrl && !sourceLogoUrl.startsWith('data:')" [href]="sourceLogoUrl" target="_blank" rel="noopener noreferrer"
+       class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/60 hover:bg-blue-200 dark:hover:bg-blue-800 text-blue-800 dark:text-blue-200 text-xs font-semibold rounded-lg transition-colors shrink-0 flex items-center gap-1">
+      <span>View Source Link</span>
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+    </a>
   </div>
 
   <!-- Main Card -->
@@ -122,6 +158,26 @@
 
     <!-- Form Fields -->
     <div class="space-y-6">
+
+      <!-- Sport & Gender -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">Sport</label>
+          <select [(ngModel)]="selectedSport" (ngModelChange)="onCategoryChange()"
+            class="w-full px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500">
+            <option value="FOOTBALL">⚽ Football</option>
+            <option value="VOLLEYBALL">🏐 Volleyball</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">Gender</label>
+          <select [(ngModel)]="selectedGender" (ngModelChange)="onCategoryChange()"
+            class="w-full px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500">
+            <option value="MEN">Men</option>
+            <option value="WOMEN">Women</option>
+          </select>
+        </div>
+      </div>
       
       <!-- Target Folder / League -->
       <div>
@@ -129,7 +185,7 @@
           League / Target Folder in GitHub
         </label>
         <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
-          Stored under <code class="font-mono text-blue-600 dark:text-blue-400">frontend/src/assets/logos/{{ isCustomFolder ? (customFolder || 'custom') : selectedFolder }}/</code>
+          Stored under <code class="font-mono text-blue-600 dark:text-blue-400">frontend/src/assets/logos/{{ (selectedSport === 'FOOTBALL' && selectedGender === 'MEN') ? '' : (selectedSport.toLowerCase() + '/' + selectedGender.toLowerCase() + '/') }}{{ isCustomFolder ? (customFolder || 'custom') : selectedFolder }}/</code>
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select [ngModel]="isCustomFolder ? '__custom__' : selectedFolder" 

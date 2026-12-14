@@ -1,6 +1,8 @@
 package com.gfl.api.service;
 
 import com.gfl.api.dto.QuizQuestionDTO;
+import com.gfl.api.model.Gender;
+import com.gfl.api.model.Sport;
 import com.gfl.api.model.Team;
 import com.gfl.api.repository.TeamRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,27 +21,42 @@ public class QuizService {
     private final TeamRepository TeamRepository;
 
     public List<QuizQuestionDTO> generateQuiz(String mode, String difficulty, int count) {
-        log.info("Generating quiz: mode={}, difficulty={}, count={}", mode, difficulty, count);
+        return generateQuiz(mode, difficulty, count, Sport.FOOTBALL, Gender.MEN);
+    }
+
+    public List<QuizQuestionDTO> generateQuiz(String mode, String difficulty, int count, Sport sport, Gender gender) {
+        Sport safeSport = sport != null ? sport : Sport.FOOTBALL;
+        Gender safeGender = gender != null ? gender : Gender.MEN;
+        log.info("Generating quiz: mode={}, difficulty={}, count={}, sport={}, gender={}",
+                mode, difficulty, count, safeSport, safeGender);
 
         List<Team> selectedLogos;
-        List<String> leagues = getLeaguesByDifficulty(difficulty);
+        List<String> leagues = getLeaguesByDifficulty(difficulty, safeSport);
 
         if (leagues.isEmpty()) {
-            selectedLogos = TeamRepository.findRandomTeams(count);
+            selectedLogos = TeamRepository.findRandomTeams(safeSport.name(), safeGender.name(), count);
         } else {
-            selectedLogos = TeamRepository.findRandomTeamsByLeagues(leagues, count);
+            selectedLogos = TeamRepository.findRandomTeamsByLeagues(safeSport.name(), safeGender.name(), leagues, count);
         }
 
         List<QuizQuestionDTO> questions = new ArrayList<>();
         int i = 0;
         for (Team logo : selectedLogos) {
-            questions.add(createQuestion(logo, mode, difficulty, i++));
+            questions.add(createQuestion(logo, mode, difficulty, i++, safeSport, safeGender));
         }
 
         return questions;
     }
 
-    private List<String> getLeaguesByDifficulty(String difficulty) {
+    private List<String> getLeaguesByDifficulty(String difficulty, Sport sport) {
+        if (sport == Sport.VOLLEYBALL) {
+            if ("easy".equalsIgnoreCase(difficulty)) {
+                return List.of("VOLLEY LEAGUE");
+            } else if ("medium".equalsIgnoreCase(difficulty)) {
+                return List.of("VOLLEY LEAGUE", "PRE LEAGUE", "Α2 ΕΘΝΙΚΗ");
+            }
+            return Collections.emptyList();
+        }
         if ("easy".equalsIgnoreCase(difficulty)) {
             return List.of("SUPERLEAGUE", "SUPERLEAGUE 2");
         } else if ("medium".equalsIgnoreCase(difficulty)) {
@@ -48,7 +65,7 @@ public class QuizService {
         return Collections.emptyList(); // Hard or mixed means all leagues
     }
 
-    private QuizQuestionDTO createQuestion(Team logo, String mode, String difficultySetting, int index) {
+    private QuizQuestionDTO createQuestion(Team logo, String mode, String difficultySetting, int index, Sport sport, Gender gender) {
         String actualDifficulty = determineQuestionDifficulty(difficultySetting);
         int points = getPointsForDifficulty(actualDifficulty);
 
@@ -60,10 +77,10 @@ public class QuizService {
 
         if (isTeamQuestion) {
             correctAnswer = logo.getPrimaryLogo().getName();
-            options = generateTeamOptions(logo, actualDifficulty);
+            options = generateTeamOptions(logo, actualDifficulty, sport, gender);
         } else {
             correctAnswer = logo.getLeague() != null ? logo.getLeague().getName() : "Unknown";
-            options = generateLeagueOptions(logo, actualDifficulty);
+            options = generateLeagueOptions(logo, sport);
         }
 
         List<String> shuffledOptions = new ArrayList<>(options);
@@ -104,18 +121,18 @@ public class QuizService {
         }
     }
 
-    private List<String> generateTeamOptions(Team correctLogo, String difficulty) {
+    private List<String> generateTeamOptions(Team correctLogo, String difficulty, Sport sport, Gender gender) {
         List<String> options = new ArrayList<>();
         options.add(correctLogo.getPrimaryLogo().getName());
 
-        List<String> leagues = getLeaguesByDifficulty(difficulty);
+        List<String> leagues = getLeaguesByDifficulty(difficulty, sport);
         List<Team> randomOtherLogos;
 
         // Fetch enough random logos to ensure we get 3 distinct other names
         if (leagues.isEmpty()) {
-            randomOtherLogos = TeamRepository.findRandomTeams(10);
+            randomOtherLogos = TeamRepository.findRandomTeams(sport.name(), gender.name(), 10);
         } else {
-            randomOtherLogos = TeamRepository.findRandomTeamsByLeagues(leagues, 10);
+            randomOtherLogos = TeamRepository.findRandomTeamsByLeagues(sport.name(), gender.name(), leagues, 10);
         }
 
         for (Team other : randomOtherLogos) {
@@ -134,17 +151,17 @@ public class QuizService {
         return options;
     }
 
-    private List<String> generateLeagueOptions(Team correctLogo, String difficulty) {
+    private List<String> generateLeagueOptions(Team correctLogo, Sport sport) {
         List<String> options = new ArrayList<>();
         String currentLeague = correctLogo.getLeague() != null ? correctLogo.getLeague().getName() : "Unknown";
         options.add(currentLeague);
 
-        // Define a pool of major leagues to pick from to ensure realistic options, or
-        // use distinct query
-        List<String> allLeagues = List.of(
-                "SUPERLEAGUE", "SUPERLEAGUE 2", "Γ ΕΘΝΙΚΗ",
-                "ΕΠΣ ΑΘΗΝΩΝ", "ΕΠΣ ΠΕΙΡΑΙΑ", "ΕΠΣ ΜΑΚΕΔΟΝΙΑΣ", "ΕΠΣ ΗΡΑΚΛΕΙΟΥ",
-                "ΕΠΣ ΑΧΑΪΑΣ", "ΕΠΣ ΛΑΡΙΣΑΣ", "ΕΠΣ ΧΑΝΙΩΝ");
+        List<String> allLeagues = sport == Sport.VOLLEYBALL
+                ? List.of("VOLLEY LEAGUE", "PRE LEAGUE", "Α2 ΕΘΝΙΚΗ", "Β ΕΘΝΙΚΗ")
+                : List.of(
+                        "SUPERLEAGUE", "SUPERLEAGUE 2", "Γ ΕΘΝΙΚΗ",
+                        "ΕΠΣ ΑΘΗΝΩΝ", "ΕΠΣ ΠΕΙΡΑΙΑ", "ΕΠΣ ΜΑΚΕΔΟΝΙΑΣ", "ΕΠΣ ΗΡΑΚΛΕΙΟΥ",
+                        "ΕΠΣ ΑΧΑΪΑΣ", "ΕΠΣ ΛΑΡΙΣΑΣ", "ΕΠΣ ΧΑΝΙΩΝ");
 
         List<String> shuffledLeagues = new ArrayList<>(allLeagues);
         Collections.shuffle(shuffledLeagues);

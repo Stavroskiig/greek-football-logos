@@ -11,6 +11,7 @@
     "serve:ssr:greek-football-logos": "node dist/greek-football-logos/server/server.mjs",
     "generate-logos": "node generate-logos-manifest.js",
     "prebuild": "npm run generate-logos",
+    "prebuild:prod": "npm run generate-logos",
     "prestart": "npm run generate-logos",
     "prerender": "node node_modules/@angular/cli/bin/ng.js run greek-football-logos:prerender",
     "serve:prod": "npm run build:prod && node web-server.js",
@@ -36,6 +37,7 @@
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",
+    "material-symbols": "^0.51.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"

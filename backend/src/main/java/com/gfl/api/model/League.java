@@ -20,4 +20,20 @@ public class League {
     private String name;
 
     private Integer level;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Sport sport = Sport.FOOTBALL;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender = Gender.MEN;
+
+    public League(String id, String name, Integer level) {
+        this.id = id;
+        this.name = name;
+        this.level = level;
+        this.sport = Sport.FOOTBALL;
+        this.gender = Gender.MEN;
+    }
 }

@@ -18,7 +18,9 @@ export class QuizMenuComponent implements OnInit {
     difficulty: 'hard',
     questionCount: 10,
     showTimer: true,
-    logoBlur: true
+    logoBlur: true,
+    sport: 'FOOTBALL',
+    gender: 'MEN'
   };
 
   stats: QuizStats | null = null;
@@ -43,7 +45,9 @@ export class QuizMenuComponent implements OnInit {
         difficulty: this.settings.difficulty,
         questions: this.settings.questionCount,
         timer: this.settings.showTimer,
-        blur: this.settings.logoBlur
+        blur: this.settings.logoBlur,
+        sport: this.settings.sport || 'FOOTBALL',
+        gender: this.settings.gender || 'MEN'
       }
     });
   }
@@ -100,11 +104,12 @@ export class QuizMenuComponent implements OnInit {
   }
 
   getDifficultyDescription(difficulty: string): string {
+    const isVolley = this.settings.sport === 'VOLLEYBALL';
     switch (difficulty) {
       case 'easy':
-        return 'SUPERLEAGUE & SUPERLEAGUE 2 teams only';
+        return isVolley ? 'VOLLEY LEAGUE teams only' : 'SUPERLEAGUE & SUPERLEAGUE 2 teams only';
       case 'medium':
-        return 'SUPERLEAGUE, SUPERLEAGUE 2 & Γ ΕΘΝΙΚΗ teams';
+        return isVolley ? 'VOLLEY LEAGUE, PRE LEAGUE & Α2 ΕΘΝΙΚΗ teams' : 'SUPERLEAGUE, SUPERLEAGUE 2 & Γ ΕΘΝΙΚΗ teams';
       case 'hard':
         return 'All teams from all leagues';
       case 'mixed':

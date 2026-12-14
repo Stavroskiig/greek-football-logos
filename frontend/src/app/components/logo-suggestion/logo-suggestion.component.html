@@ -8,38 +8,52 @@
       </div>
 
       <form [formGroup]="suggestionForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Sport & Gender Selection -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
+              {{ 'suggest.sport' | translate }}
+            </label>
+            <select formControlName="sport" (change)="onCategoryChange()"
+              class="block w-full px-4 py-2.5 text-gray-900 dark:text-white bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+              <option value="FOOTBALL">⚽ {{ 'sport.football' | translate }}</option>
+              <option value="VOLLEYBALL">🏐 {{ 'sport.volleyball' | translate }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1.5">
+              {{ 'suggest.gender' | translate }}
+            </label>
+            <select formControlName="gender" (change)="onCategoryChange()"
+              class="block w-full px-4 py-2.5 text-gray-900 dark:text-white bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+              <option value="MEN">{{ 'gender.men' | translate }}</option>
+              <option value="WOMEN">{{ 'gender.women' | translate }}</option>
+            </select>
+          </div>
+        </div>
+
         <!-- Club Selection Type (Existing Club vs New Club) -->
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
             {{ 'suggest.team_selection_type' | translate }}
           </label>
-          <div class="grid grid-cols-2 gap-3 p-1.5 bg-gray-100 dark:bg-gray-700/60 rounded-xl border border-gray-200 dark:border-gray-600">
-            <button
-              type="button"
-              (click)="setClubMode('EXISTING')"
-              [class.bg-white]="clubMode === 'EXISTING'"
-              [class.dark:bg-gray-800]="clubMode === 'EXISTING'"
-              [class.text-blue-600]="clubMode === 'EXISTING'"
-              [class.dark:text-blue-400]="clubMode === 'EXISTING'"
-              [class.shadow-sm]="clubMode === 'EXISTING'"
-              [class.text-gray-600]="clubMode !== 'EXISTING'"
-              [class.dark:text-gray-300]="clubMode !== 'EXISTING'"
+          <div
+            class="grid grid-cols-2 gap-3 p-1.5 bg-gray-100 dark:bg-gray-700/60 rounded-xl border border-gray-200 dark:border-gray-600">
+            <button type="button" (click)="setClubMode('EXISTING')" [class.bg-white]="clubMode === 'EXISTING'"
+              [class.dark:bg-gray-800]="clubMode === 'EXISTING'" [class.text-blue-600]="clubMode === 'EXISTING'"
+              [class.dark:text-blue-400]="clubMode === 'EXISTING'" [class.shadow-sm]="clubMode === 'EXISTING'"
+              [class.text-gray-600]="clubMode !== 'EXISTING'" [class.dark:text-gray-300]="clubMode !== 'EXISTING'"
               class="py-2.5 px-3 text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
               <span>{{ 'suggest.existing_team' | translate }}</span>
             </button>
-            <button
-              type="button"
-              (click)="setClubMode('NEW')"
-              [class.bg-white]="clubMode === 'NEW'"
-              [class.dark:bg-gray-800]="clubMode === 'NEW'"
-              [class.text-blue-600]="clubMode === 'NEW'"
-              [class.dark:text-blue-400]="clubMode === 'NEW'"
-              [class.shadow-sm]="clubMode === 'NEW'"
-              [class.text-gray-600]="clubMode !== 'NEW'"
-              [class.dark:text-gray-300]="clubMode !== 'NEW'"
+            <button type="button" (click)="setClubMode('NEW')" [class.bg-white]="clubMode === 'NEW'"
+              [class.dark:bg-gray-800]="clubMode === 'NEW'" [class.text-blue-600]="clubMode === 'NEW'"
+              [class.dark:text-blue-400]="clubMode === 'NEW'" [class.shadow-sm]="clubMode === 'NEW'"
+              [class.text-gray-600]="clubMode !== 'NEW'" [class.dark:text-gray-300]="clubMode !== 'NEW'"
               class="py-2.5 px-3 text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -56,11 +70,13 @@
           </label>
 
           <!-- Selected Club Card -->
-          <div *ngIf="selectedTeam" 
-               class="p-3.5 bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between gap-3">
+          <div *ngIf="selectedTeam"
+            class="p-3.5 bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-lg bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-800 flex items-center justify-center p-1 shrink-0 shadow-xs">
-                <img *ngIf="selectedTeam.path" [src]="selectedTeam.path" [alt]="selectedTeam.name" class="max-w-full max-h-full object-contain" />
+              <div
+                class="w-10 h-10 rounded-lg bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-800 flex items-center justify-center p-1 shrink-0 shadow-xs">
+                <img *ngIf="selectedTeam.path" [src]="selectedTeam.path" [alt]="selectedTeam.name"
+                  class="max-w-full max-h-full object-contain" />
                 <span *ngIf="!selectedTeam.path" class="text-lg">⚽</span>
               </div>
               <div class="min-w-0">
@@ -71,8 +87,8 @@
                 </div>
               </div>
             </div>
-            <button type="button" (click)="clearSelectedTeam()" 
-                    class="px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors shrink-0">
+            <button type="button" (click)="clearSelectedTeam()"
+              class="px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors shrink-0">
               {{ 'suggest.change_club' | translate }}
             </button>
           </div>
@@ -80,36 +96,38 @@
           <!-- Search Input when no team selected -->
           <div *ngIf="!selectedTeam" class="relative">
             <div class="relative">
-              <input type="text" 
-                     [value]="teamSearchTerm" 
-                     (input)="onTeamSearchInput($event)" 
-                     [placeholder]="'suggest.search_team_placeholder' | translate"
-                     class="block w-full px-4 py-3 pl-10 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
-              
+              <input type="text" [value]="teamSearchTerm" (input)="onTeamSearchInput($event)"
+                [placeholder]="'suggest.search_team_placeholder' | translate"
+                class="block w-full px-4 py-3 pl-10 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
+
               <!-- Search Icon -->
-              <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg class="w-5 h-5 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
 
               <!-- Spinner -->
               <div *ngIf="isSearchingTeams" class="absolute right-3.5 top-3.5">
                 <svg class="animate-spin h-5 w-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <path class="opacity-75" fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                  </path>
                 </svg>
               </div>
             </div>
 
             <!-- Instant Results Dropdown -->
-            <div *ngIf="searchResults.length > 0" 
-                 class="absolute z-20 left-0 right-0 mt-1.5 max-h-60 overflow-y-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg divide-y divide-gray-100 dark:divide-gray-700">
-              <button *ngFor="let team of searchResults" 
-                      type="button" 
-                      (click)="selectTeam(team)"
-                      class="w-full px-3.5 py-2.5 text-left hover:bg-blue-50 dark:hover:bg-gray-700 flex items-center justify-between gap-3 transition-colors">
+            <div *ngIf="searchResults.length > 0"
+              class="absolute z-20 left-0 right-0 mt-1.5 max-h-60 overflow-y-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg divide-y divide-gray-100 dark:divide-gray-700">
+              <button *ngFor="let team of searchResults" type="button" (click)="selectTeam(team)"
+                class="w-full px-3.5 py-2.5 text-left hover:bg-blue-50 dark:hover:bg-gray-700 flex items-center justify-between gap-3 transition-colors">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-7 h-7 rounded bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center shrink-0 p-0.5">
-                    <img *ngIf="team.path" [src]="team.path" [alt]="team.name" class="max-w-full max-h-full object-contain" />
+                  <div
+                    class="w-7 h-7 rounded bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 flex items-center justify-center shrink-0 p-0.5">
+                    <img *ngIf="team.path" [src]="team.path" [alt]="team.name"
+                      class="max-w-full max-h-full object-contain" />
                     <span *ngIf="!team.path" class="text-xs">⚽</span>
                   </div>
                   <span class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{{ team.name }}</span>
@@ -120,8 +138,8 @@
               </button>
             </div>
 
-            <p *ngIf="teamSearchTerm.trim().length > 0 && !isSearchingTeams && searchResults.length === 0" 
-               class="text-xs text-gray-500 dark:text-gray-400 mt-2 pl-1">
+            <p *ngIf="teamSearchTerm.trim().length > 0 && !isSearchingTeams && searchResults.length === 0"
+              class="text-xs text-gray-500 dark:text-gray-400 mt-2 pl-1">
               {{ 'suggest.no_teams_matched' | translate }}
             </p>
           </div>
@@ -136,7 +154,7 @@
           <label for="teamName" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
             {{ 'suggest.team_name' | translate }} <span class="text-red-500">*</span>
           </label>
-          <input type="text" id="teamName" formControlName="teamName" 
+          <input type="text" id="teamName" formControlName="teamName"
             [placeholder]="'suggest.team_name_placeholder' | translate"
             [class.border-red-500]="teamName.invalid && teamName.touched"
             class="block w-full px-4 py-3 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
@@ -151,8 +169,7 @@
             {{ 'suggest.league' | translate }} <span class="text-red-500">*</span>
           </label>
           <input type="text" id="eps" formControlName="eps" list="leaguesList"
-            [placeholder]="'suggest.league_placeholder' | translate"
-            [class.border-red-500]="eps.invalid && eps.touched"
+            [placeholder]="'suggest.league_placeholder' | translate" [class.border-red-500]="eps.invalid && eps.touched"
             class="block w-full px-4 py-3 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
           <datalist id="leaguesList">
             <option *ngFor="let league of availableLeagues" [value]="league.name"></option>
@@ -162,18 +179,45 @@
           </div>
         </div>
 
-        <!-- Logo Source Section -->
+        <!-- Logo Source Section (URL or File Upload) -->
         <div class="space-y-4">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-            {{ 'suggest.logo_url' | translate }} <span class="text-red-500">*</span>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200">
+            {{ 'suggest.source_type' | translate }} <span class="text-red-500">*</span>
           </label>
 
-          <!-- URL Input -->
-          <div>
+          <!-- Toggle: URL vs File Upload -->
+          <div
+            class="grid grid-cols-2 gap-3 p-1.5 bg-gray-100 dark:bg-gray-700/60 rounded-xl border border-gray-200 dark:border-gray-600">
+            <button type="button" (click)="setLogoSourceMode('URL')" [class.bg-white]="logoSourceMode === 'URL'"
+              [class.dark:bg-gray-800]="logoSourceMode === 'URL'" [class.text-blue-600]="logoSourceMode === 'URL'"
+              [class.dark:text-blue-400]="logoSourceMode === 'URL'" [class.shadow-sm]="logoSourceMode === 'URL'"
+              [class.text-gray-600]="logoSourceMode !== 'URL'" [class.dark:text-gray-300]="logoSourceMode !== 'URL'"
+              class="py-2 px-3 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+              <span>{{ 'suggest.source_url' | translate }}</span>
+            </button>
+            <button type="button" (click)="setLogoSourceMode('FILE')" [class.bg-white]="logoSourceMode === 'FILE'"
+              [class.dark:bg-gray-800]="logoSourceMode === 'FILE'" [class.text-blue-600]="logoSourceMode === 'FILE'"
+              [class.dark:text-blue-400]="logoSourceMode === 'FILE'" [class.shadow-sm]="logoSourceMode === 'FILE'"
+              [class.text-gray-600]="logoSourceMode !== 'FILE'" [class.dark:text-gray-300]="logoSourceMode !== 'FILE'"
+              class="py-2 px-3 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>{{ 'suggest.source_file' | translate }}</span>
+            </button>
+          </div>
+
+          <!-- Mode A: URL Input -->
+          <div *ngIf="logoSourceMode === 'URL'">
             <label for="url" class="block text-sm text-gray-600 dark:text-gray-300 mb-2">
               {{ 'suggest.logo_url_hint' | translate }}
             </label>
-            <input type="url" id="url" formControlName="url" 
+            <input type="url" id="url" formControlName="url" (input)="onUrlInput($event)"
               [placeholder]="'suggest.logo_url_placeholder' | translate"
               [class.border-red-500]="url.invalid && url.touched"
               class="block w-full px-4 py-3 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
@@ -184,6 +228,104 @@
               {{ 'suggest.logo_url_subhint' | translate }}
             </div>
           </div>
+
+          <!-- Mode B: File Upload (Drag & Drop) -->
+          <div *ngIf="logoSourceMode === 'FILE'">
+            <div *ngIf="!selectedFile" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)" [ngClass]="{ 'border-blue-500 bg-blue-50 dark:bg-blue-900/30': isDragging }"
+              class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-gray-50/50 dark:bg-gray-700/30">
+              <input type="file" (change)="onFileInputChange($event)"
+                accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/webp,image/svg+xml"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              <div class="flex flex-col items-center justify-center pointer-events-none">
+                <div
+                  class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <div class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                  {{ 'suggest.upload_file_title' | translate }}
+                </div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {{ 'suggest.upload_file_subtitle' | translate }}
+                </div>
+                <div class="text-xs text-blue-600 dark:text-blue-400 font-medium mt-2">
+                  {{ 'suggest.upload_file_formats' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected File Chip -->
+            <div *ngIf="selectedFile"
+              class="p-3.5 bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="w-10 h-10 rounded-lg bg-white dark:bg-gray-800 border border-blue-100 dark:border-blue-800 flex items-center justify-center p-1 shrink-0 shadow-xs">
+                  <img *ngIf="selectedFileBase64" [src]="selectedFileBase64" [alt]="selectedFile.name"
+                    class="max-w-full max-h-full object-contain" />
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ selectedFile.name }}</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400">
+                    {{ formatFileSize(selectedFile.size) }}
+                  </div>
+                </div>
+              </div>
+              <button type="button" (click)="removeSelectedFile()"
+                class="px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 rounded-lg transition-colors shrink-0">
+                {{ 'suggest.remove_image' | translate }}
+              </button>
+            </div>
+
+            <div class="text-red-500 text-sm mt-2" *ngIf="fileErrorKey">
+              {{ fileErrorKey | translate }}
+            </div>
+          </div>
+
+          <!-- Live Image Preview Card -->
+          <div *ngIf="imagePreviewUrl"
+            class="p-4 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-2xl transition-all">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                {{ 'suggest.preview' | translate }}
+              </span>
+              <!-- Status Indicators -->
+              <span *ngIf="imagePreviewState === 'loading'"
+                class="text-xs text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                {{ 'suggest.preview_loading' | translate }}
+              </span>
+              <span *ngIf="imagePreviewState === 'loaded'"
+                class="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                {{ 'suggest.preview_valid' | translate }}
+              </span>
+              <span *ngIf="imagePreviewState === 'error'"
+                class="text-xs text-red-600 dark:text-red-400 flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Error
+              </span>
+            </div>
+
+            <!-- Preview Container with transparent checkerboard backdrop -->
+            <div
+              class="w-full h-36 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 flex items-center justify-center p-3 relative overflow-hidden shadow-inner">
+              <img [src]="imagePreviewUrl" (load)="onPreviewImageLoad()" (error)="onPreviewImageError()"
+                alt="Suggested Logo Preview"
+                class="max-w-full max-h-full object-contain filter drop-shadow-sm transition-transform duration-200 hover:scale-105" />
+            </div>
+
+            <div *ngIf="imagePreviewState === 'error'" class="text-xs text-red-500 mt-2">
+              {{ 'suggest.preview_error' | translate }}
+            </div>
+          </div>
         </div>
 
         <!-- Email -->
@@ -191,7 +333,7 @@
           <label for="senderEmail" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
             {{ 'suggest.email' | translate }} <span class="text-red-500">*</span>
           </label>
-          <input type="email" id="senderEmail" formControlName="senderEmail" 
+          <input type="email" id="senderEmail" formControlName="senderEmail"
             [placeholder]="'suggest.email_placeholder' | translate"
             [class.border-red-500]="senderEmail.invalid && senderEmail.touched"
             class="block w-full px-4 py-3 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-all duration-200">
@@ -203,7 +345,7 @@
         <!-- Submit Button -->
         <div class="pt-6">
           <button type="submit" [disabled]="!isFormValid() || isSubmitting"
-            class="w-full bg-blue-600 text-white px-6 py-3 rounded-xl text-base font-medium cursor-pointer transition-all duration-300 ease-in-out hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            class="w-full bg-blue-600 text-white px-6 py-3 rounded-xl text-base font-medium cursor-pointer transition-all duration-300 ease-in-out hover:bg-blue-700 hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 shadow-sm hover:shadow">
             <div class="flex items-center justify-center gap-2">
               <span *ngIf="!isSubmitting">{{ 'suggest.submit' | translate }}</span>
               <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"
@@ -219,7 +361,8 @@
         </div>
 
         <!-- Success Message -->
-        <div class="text-green-600 text-sm text-center bg-green-50 dark:bg-green-900/30 p-4 rounded-xl border border-green-200 dark:border-green-800 mt-4"
+        <div
+          class="text-green-600 text-sm text-center bg-green-50 dark:bg-green-900/30 p-4 rounded-xl border border-green-200 dark:border-green-800 mt-4"
           *ngIf="submitSuccessKey">
           {{ submitSuccessKey | translate }}
         </div>

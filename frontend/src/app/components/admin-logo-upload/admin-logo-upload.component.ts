@@ -4,8 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { Subject, Subscription, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/operators';
 import { LogoUploadService, LogoUploadResponse } from '../../services/logo-upload.service';
+import { LogoSuggestionService } from '../../services/logo-suggestion.service';
 import { TeamService } from '../../services/team.service';
 import { Team } from '../../models/team';
+import { Gender, Sport } from '../../models/league';
 
 import { ActivatedRoute } from '@angular/router';
 
@@ -82,6 +84,9 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
     'ΕΠΣ ΧΙΟΥ'
   ];
 
+  selectedSport: Sport = 'FOOTBALL';
+  selectedGender: Gender = 'MEN';
+
   availableFolders: string[] = [...AdminLogoUploadComponent.DEFAULT_FOLDERS];
   selectedFolder: string = 'SUPERLEAGUE';
   customFolder: string = '';
@@ -111,9 +116,16 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
   errorMessage: string | null = null;
   isDragging: boolean = false;
 
+  // Linked Suggestion Review
+  sourceSuggestionId: number | null = null;
+  sourceLogoUrl: string | null = null;
+  isLoadingSuggestedLogo: boolean = false;
+  sourceSuggestionApproved: boolean = false;
+
   constructor(
     private logoUploadService: LogoUploadService,
     private teamService: TeamService,
+    private logoSuggestionService: LogoSuggestionService,
     private route: ActivatedRoute
   ) {}
 
@@ -134,6 +146,10 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
 
   private checkQueryParams(): void {
     this.querySub = this.route.queryParams.subscribe(params => {
+      if (params['suggestionId']) {
+        this.sourceSuggestionId = parseInt(params['suggestionId'], 10) || null;
+      }
+
       if (params['teamId']) {
         this.linkToTeam = true;
         this.teamService.getTeamById(params['teamId']).subscribe({
@@ -156,6 +172,7 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
           this.filename = params['teamName'].trim().replace(/\s+/g, '_') + '.png';
         }
       }
+
       if (params['folder']) {
         const targetFolder = params['folder'];
         const matched = this.availableFolders.find(f => f.toLowerCase() === targetFolder.toLowerCase());
@@ -167,20 +184,88 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
           this.customFolder = targetFolder;
         }
       }
+
+      if (params['logoUrl']) {
+        this.sourceLogoUrl = params['logoUrl'];
+        const nameHint = params['teamName'] || this.filename || 'logo';
+        this.loadSuggestedLogo(params['logoUrl'], nameHint);
+      }
     });
   }
 
+  private dataUrlToFile(dataUrl: string, filename: string): File {
+    const arr = dataUrl.split(',');
+    const mimeMatch = arr[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, { type: mime });
+  }
+
+  private loadSuggestedLogo(url: string | null | undefined, suggestedFilename?: string): void {
+    if (!url) return;
+    const baseName = suggestedFilename ? suggestedFilename.trim().replace(/\s+/g, '_') : 'logo';
+
+    if (url.startsWith('data:')) {
+      const ext = url.includes('image/svg') ? '.svg' : (url.includes('image/webp') ? '.webp' : '.png');
+      const cleanName = baseName.endsWith(ext) ? baseName : baseName + ext;
+      const file = this.dataUrlToFile(url, cleanName);
+      this.processFile(file);
+      return;
+    }
+
+    if (/^https?:\/\//i.test(url)) {
+      this.isLoadingSuggestedLogo = true;
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then(blob => {
+          this.isLoadingSuggestedLogo = false;
+          const mime = blob.type || 'image/png';
+          const ext = mime.includes('svg') ? '.svg' : (mime.includes('webp') ? '.webp' : '.png');
+          const cleanName = baseName.endsWith(ext) ? baseName : baseName + ext;
+          const file = new File([blob], cleanName, { type: mime });
+          this.processFile(file);
+        })
+        .catch(err => {
+          this.isLoadingSuggestedLogo = false;
+          console.warn('Could not auto-download image from external URL directly (likely CORS protected):', err);
+          this.imagePreviewUrl = url;
+          if (!this.filename && suggestedFilename) {
+            this.filename = suggestedFilename;
+          }
+        });
+    }
+  }
+
+  onCategoryChange(): void {
+    this.isCustomFolder = false;
+    this.loadFolders();
+  }
+
   loadFolders(): void {
-    this.logoUploadService.getAvailableFolders().subscribe({
+    this.logoUploadService.getAvailableFolders(this.selectedSport, this.selectedGender).subscribe({
       next: (folders: string[]) => {
         if (folders && folders.length > 0) {
-          // Merge unique folders from server with default list
-          const set = new Set<string>([...folders, ...AdminLogoUploadComponent.DEFAULT_FOLDERS]);
-          this.availableFolders = Array.from(set);
+          if (this.selectedSport === 'FOOTBALL' && this.selectedGender === 'MEN') {
+            const set = new Set<string>([...folders, ...AdminLogoUploadComponent.DEFAULT_FOLDERS]);
+            this.availableFolders = Array.from(set);
+          } else {
+            this.availableFolders = folders;
+          }
+          if (!this.availableFolders.includes(this.selectedFolder)) {
+            this.selectedFolder = this.availableFolders[0];
+          }
         }
       },
       error: (err: any) => {
-        console.warn('Could not load dynamic folders from API, keeping full default list', err);
+        console.warn('Could not load dynamic folders from API, keeping default list', err);
       }
     });
   }
@@ -333,6 +418,8 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
     const formData = new FormData();
     formData.append('file', this.selectedFile);
     formData.append('league', folder);
+    formData.append('sport', this.selectedSport);
+    formData.append('gender', this.selectedGender);
     
     if (this.filename.trim()) {
       formData.append('filename', this.filename.trim());
@@ -351,6 +438,17 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
         if (res.success) {
           this.uploadSuccess = true;
           this.uploadResult = res;
+
+          // If this upload originated from a user suggestion, auto-mark it as APPROVED
+          if (this.sourceSuggestionId) {
+            this.logoSuggestionService.updateSuggestionStatus(this.sourceSuggestionId, 'APPROVED').subscribe({
+              next: () => {
+                this.sourceSuggestionApproved = true;
+                console.log(`Suggestion #${this.sourceSuggestionId} automatically marked as APPROVED.`);
+              },
+              error: (err) => console.warn('Could not auto-approve suggestion:', err)
+            });
+          }
         } else {
           this.errorMessage = res.message || 'Upload failed.';
         }
@@ -371,5 +469,8 @@ export class AdminLogoUploadComponent implements OnInit, OnDestroy {
     this.isHistorical = false;
     this.startYear = null;
     this.endYear = null;
+    this.sourceSuggestionId = null;
+    this.sourceLogoUrl = null;
+    this.sourceSuggestionApproved = false;
   }
 }

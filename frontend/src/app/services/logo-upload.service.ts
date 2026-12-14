@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Gender, Sport } from '../models/league';
 
 export interface LogoUploadResponse {
   success: boolean;
@@ -25,7 +26,7 @@ export class LogoUploadService {
     return this.http.post<LogoUploadResponse>(`${this.apiUrl}/upload`, formData);
   }
 
-  getAvailableFolders(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.apiUrl}/folders`);
+  getAvailableFolders(sport: Sport = 'FOOTBALL', gender: Gender = 'MEN'): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/folders?sport=${sport}&gender=${gender}`);
   }
 }

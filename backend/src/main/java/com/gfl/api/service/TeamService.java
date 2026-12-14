@@ -1,18 +1,25 @@
 package com.gfl.api.service;
 
+import com.gfl.api.dto.LogoSyncDTO;
+import com.gfl.api.model.Gender;
 import com.gfl.api.model.League;
+import com.gfl.api.model.Sport;
 import com.gfl.api.model.Team;
 import com.gfl.api.model.TeamLogo;
 import com.gfl.api.repository.LeagueRepository;
 import com.gfl.api.repository.TeamRepository;
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +28,26 @@ public class TeamService {
 
     private final TeamRepository teamRepository;
     private final LeagueRepository leagueRepository;
+
+    public Page<Team> getTeams(Sport sport, Gender gender, String leagueId, String search, Pageable pageable) {
+        Specification<Team> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (sport != null) {
+                predicates.add(cb.equal(root.get("sport"), sport));
+            }
+            if (gender != null) {
+                predicates.add(cb.equal(root.get("gender"), gender));
+            }
+            if (leagueId != null && !leagueId.isEmpty()) {
+                predicates.add(cb.equal(root.get("league").get("id"), leagueId));
+            }
+            if (search != null && !search.isEmpty()) {
+                predicates.add(cb.like(cb.lower(root.get("name")), "%" + search.toLowerCase() + "%"));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return teamRepository.findAll(spec, pageable);
+    }
 
     public Page<Team> getAllTeams(Pageable pageable) {
         return teamRepository.findAll(pageable);
@@ -123,31 +150,51 @@ public class TeamService {
         teamRepository.deleteById(id);
     }
 
-    public int syncTeamsFromManifest(List<com.gfl.api.dto.LogoSyncDTO> rawLogos) {
+    @org.springframework.transaction.annotation.Transactional
+    public int importMissingTeams(List<LogoSyncDTO> rawLogos) {
+        // Snapshot before importing so all logo entries for a new team are included.
+        return syncTeamsFromManifest(rawLogos, teamRepository.findAllTeamIds());
+    }
+
+    public int syncTeamsFromManifest(List<LogoSyncDTO> rawLogos) {
+        return syncTeamsFromManifest(rawLogos, Set.of());
+    }
+
+    private int syncTeamsFromManifest(List<LogoSyncDTO> rawLogos, Set<String> existingIds) {
         int addedCount = 0;
         try {
-            java.util.Set<String> clearedTeams = new java.util.HashSet<>();
-
-            for (com.gfl.api.dto.LogoSyncDTO rawLogo : rawLogos) {
+            for (LogoSyncDTO rawLogo : rawLogos) {
                 String name = rawLogo.getName();
+                Sport sport = rawLogo.getSport() != null ? rawLogo.getSport() : Sport.FOOTBALL;
+                Gender gender = rawLogo.getGender() != null ? rawLogo.getGender() : Gender.MEN;
+                boolean isDefaultMenFootball = (sport == Sport.FOOTBALL && gender == Gender.MEN);
+                String categorySuffix = isDefaultMenFootball ? "" : "-" + sport.name().toLowerCase() + "-" + gender.name().toLowerCase();
+
+                String id = generateId(name) + categorySuffix;
+                if (existingIds.contains(id)) {
+                    continue;
+                }
 
                 String rawLeagueName = rawLogo.getLeague();
-                String lId = "other";
+                String lId = "other" + categorySuffix;
                 String lName = "Other";
                 if (rawLeagueName != null && !rawLeagueName.isEmpty() && !rawLeagueName.equalsIgnoreCase("Other")
                         && !rawLeagueName.equalsIgnoreCase("No League")) {
-                    lId = generateConsistentId(rawLeagueName);
+                    lId = generateConsistentId(rawLeagueName) + categorySuffix;
                     lName = rawLeagueName;
                 }
 
                 final String finalLeagueId = lId;
                 final String finalLeagueName = lName;
+                final Sport finalSport = sport;
+                final Gender finalGender = gender;
                 League league = leagueRepository.findById(finalLeagueId).orElseGet(() -> {
                     League newLeague = new League(finalLeagueId, finalLeagueName, 0);
+                    newLeague.setSport(finalSport);
+                    newLeague.setGender(finalGender);
                     return leagueRepository.save(newLeague);
                 });
 
-                String id = generateId(name);
                 Team team = teamRepository.findById(id).orElse(null);
                 boolean isNewTeam = false;
 
@@ -156,13 +203,9 @@ public class TeamService {
                     team.setId(id);
                     team.setName(name);
                     team.setLeague(league);
+                    team.setSport(sport);
+                    team.setGender(gender);
                     isNewTeam = true;
-                }
-
-                if (!clearedTeams.contains(id)) {
-                    // We intentionally DO NOT clear historical logos here anymore!
-                    // This protects historical logos added via the Admin UI from being wiped during syncs.
-                    clearedTeams.add(id);
                 }
 
                 boolean isCurrent = rawLogo.getIsCurrent() != null ? rawLogo.getIsCurrent() : true;
