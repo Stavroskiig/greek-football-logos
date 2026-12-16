@@ -2,8 +2,18 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChange
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TeamService } from '../../services/team.service';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Gender, League, Sport } from '../../models/league';
+
+function volleyballRank({ name }: League): number {
+  switch (name.trim().toUpperCase()) {
+    case 'VOLLEY LEAGUE': return 0;
+    case 'PRE LEAGUE': return 1;
+    case 'Α2': // Greek alpha
+    case 'A2': return 2;
+    default: return 3;
+  }
+}
 
 @Component({
   selector: 'app-league-selector',
@@ -21,17 +31,25 @@ export class LeagueSelectorComponent implements OnInit, OnChanges {
   isOpen = false;
 
   constructor(private TeamService: TeamService) {
-    this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
+    this.leagues$ = this.loadLeagues();
   }
 
   ngOnInit() {
-    this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
+    this.leagues$ = this.loadLeagues();
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['sport'] || changes['gender']) {
-      this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
+      this.leagues$ = this.loadLeagues();
     }
+  }
+
+  private loadLeagues(): Observable<League[]> {
+    const leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
+    if (this.sport !== 'VOLLEYBALL') return leagues$;
+    return leagues$.pipe(
+      map(leagues => [...leagues].sort((a, b) => volleyballRank(a) - volleyballRank(b)))
+    );
   }
 
   onLeagueSelect(league: string) {

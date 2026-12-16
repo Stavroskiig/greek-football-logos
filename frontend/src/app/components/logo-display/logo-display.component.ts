@@ -82,7 +82,10 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
       this.gender = (data['gender'] as Gender) || 'MEN';
       this.leagues$ = this.TeamService.getLeagues(this.sport, this.gender);
 
-      const defaultLeague = (this.sport === 'FOOTBALL' && this.gender === 'MEN') ? 'superleague' : '';
+      // Women's football logos currently import without league folders as Other.
+      const defaultLeague = this.sport === 'VOLLEYBALL'
+        ? `volley-league-volleyball-${this.gender.toLowerCase()}`
+        : this.gender === 'MEN' ? 'superleague' : 'other-football-women';
       if (isPlatformBrowser(this.platformId)) {
         const savedLeague = localStorage.getItem(this.storageKey);
         if (savedLeague === 'a1-volleyball-women') {
@@ -92,7 +95,7 @@ export class LogoDisplayComponent implements OnInit, OnDestroy {
           this.selectedLeague = 'α2-volleyball-men';
           localStorage.setItem(this.storageKey, this.selectedLeague);
         } else {
-          this.selectedLeague = savedLeague ?? defaultLeague;
+          this.selectedLeague = savedLeague || defaultLeague;
         }
       } else {
         this.selectedLeague = defaultLeague;
